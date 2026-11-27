@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1120"><meta name="description" content="Complete source-grounded API reference for greenServeFE gs_physics: kinematics, Newtonian mechanics, energy, fluids, thermodynamics, waves, gravitation and ideal-gas calculations.">
+<meta name="theme-color" content="#0b1120"><meta name="description" content="Complete source-grounded reference for every gs_physics export, all scientific constants, and the full physics formula catalogue across mechanics, fluids, thermal physics, waves, optics, electricity, magnetism, relativity, quantum physics, nuclear physics, astrophysics and numerical methods.">
 <meta name="keywords" content="greenServeFE, GSVE, gs_physics, physics, kinematics, mechanics, thermodynamics, waves, gravitation, scientific computing">
 <meta name="author" content="Dominex Macedon"><meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://dominexmacedon-docs.github.io/greenServeFE-language/gs_physics.html">
@@ -18,7 +18,7 @@
 <main class="wrap"><p class="crumb"><a href="index.html">Documentation home</a> / <a href="modules.html">Native modules</a> / gs_physics</p>
 <div class="eyebrow">Native C module API · ABI version 1</div><h1>gs_physics: Classical Physics API</h1><p class="lead">Complete source-grounded API reference for greenServeFE gs_physics: kinematics, Newtonian mechanics, energy, fluids, thermodynamics, waves, gravitation and ideal-gas calculations.</p>
 <div class="panel"><strong>Module scope</strong><p>A collection of scalar physics formulas implemented in C. The functions accept finite numeric GSVE arguments and return numeric values or null when validation fails. SI units are recommended unless a function explicitly specifies degrees or Kelvin.</p><p class="muted">The module is a native C shared object. It adds an imported namespace to GSVE; it does not add keywords, alter the parser/compiler, or change the bytecode VM.</p></div>
-<h2>Contents</h2><ul><li><a href="#install">Build, install and import</a></li><li><a href="#api">Exported API and signatures</a></li><li><a href="#examples">Practical GSVE examples</a></li><li><a href="#semantics">Validation and numerical behavior</a></li></ul>
+<h2>Contents</h2><ul><li><a href="#install">Build, install and import</a></li><li><a href="#api">Complete exported API and signatures</a></li><li><a href="#constants">Scientific constants</a></li><li><a href="#catalogue">Complete formula catalogue</a></li><li><a href="#examples">Practical GSVE examples</a></li><li><a href="#semantics">Validation and numerical behavior</a></li></ul>
 <h2 id="install">Build, install and import</h2>
 <p>Build the corresponding native module from the <a href="https://github.com/dominexmacedon-docs/greenServeFE-build">greenServeFE build repository</a> using its matching manually triggered GitHub Actions workflow. The workflow's artifact is a build output; it is not automatically installed into every greenServeFE runtime.</p>
 <pre><code># After placing the shared object in this directory:
@@ -29,9 +29,566 @@ export LD_LIBRARY_PATH=/usr/local/lib/modules:$LD_LIBRARY_PATH
 import gs_physics;
 print(gs_physics.info());</code></pre>
 <p>For a simple import, the VM searches the current directory, <code>./modules</code>, the platform loader path, and directories listed in <code>GREENSERVE_MODULE_PATH</code>. The module must be named <code>gs_physics.so</code> in a searched location.</p>
-<h2 id="api">Exported API and signatures</h2>
-<div class="table-wrap"><table><thead><tr><th>Export</th><th>GSVE call signature</th><th>Description</th></tr></thead><tbody><tr><td><code>info</code></td><td><code>gs_physics.info()</code></td><td>Returns module name, version and scope metadata.</td></tr><tr><td><code>constants</code></td><td><code>gs_physics.constants()</code></td><td>Returns SI/scientific constants: G, c, g_standard, R, k_B and N_A.</td></tr><tr><td><code>velocity</code></td><td><code>velocity(distance, time)</code></td><td>Average velocity; distance / time.</td></tr><tr><td><code>acceleration</code></td><td><code>acceleration(initial_velocity, final_velocity, time)</code></td><td>Average acceleration; (final − initial) / time.</td></tr><tr><td><code>displacement</code></td><td><code>displacement(initial_velocity, time, acceleration)</code></td><td>s = ut + ½at².</td></tr><tr><td><code>final_velocity</code></td><td><code>final_velocity(initial_velocity, acceleration, displacement)</code></td><td>Returns the non-negative square root of u² + 2as.</td></tr><tr><td><code>force</code></td><td><code>force(mass, acceleration)</code></td><td>Newton's second law, F = ma.</td></tr><tr><td><code>momentum</code></td><td><code>momentum(mass, velocity)</code></td><td>Linear momentum, p = mv.</td></tr><tr><td><code>impulse</code></td><td><code>impulse(force, time)</code></td><td>Constant-force impulse, J = FΔt.</td></tr><tr><td><code>kinetic_energy</code></td><td><code>kinetic_energy(mass, velocity)</code></td><td>Kinetic energy, ½mv²; mass must be non-negative.</td></tr><tr><td><code>potential_energy</code></td><td><code>potential_energy(mass, g, height)</code></td><td>Gravitational potential energy, mgh; mass must be non-negative.</td></tr><tr><td><code>work</code></td><td><code>work(force, distance, angle_degrees)</code></td><td>Work, Fd cos θ; angle is in degrees.</td></tr><tr><td><code>power</code></td><td><code>power(work, time)</code></td><td>Average power, work / time.</td></tr><tr><td><code>pressure</code></td><td><code>pressure(force, area)</code></td><td>Pressure, force / area; area must be positive.</td></tr><tr><td><code>density</code></td><td><code>density(mass, volume)</code></td><td>Density, mass / volume; volume must be positive.</td></tr><tr><td><code>hydrostatic_pressure</code></td><td><code>hydrostatic_pressure(fluid_density, g, depth)</code></td><td>Gauge pressure ρgh; density and depth must be non-negative.</td></tr><tr><td><code>buoyant_force</code></td><td><code>buoyant_force(fluid_density, g, displaced_volume)</code></td><td>Buoyant force ρgV; density and displaced volume must be non-negative.</td></tr><tr><td><code>centripetal_force</code></td><td><code>centripetal_force(mass, speed)</code></td><td>Centripetal expression m v²; this export does not take radius.</td></tr><tr><td><code>spring_force</code></td><td><code>spring_force(spring_constant, displacement)</code></td><td>Hooke's law restoring force −kx.</td></tr><tr><td><code>spring_energy</code></td><td><code>spring_energy(k, x)</code></td><td>Elastic potential energy ½kx².</td></tr><tr><td><code>heat</code></td><td><code>heat(mass, specific_heat, delta_T)</code></td><td>Sensible heat Q = mcΔT.</td></tr><tr><td><code>latent_heat</code></td><td><code>latent_heat(mass, latent_heat)</code></td><td>Phase-change energy Q = mL.</td></tr><tr><td><code>efficiency_percent</code></td><td><code>efficiency_percent(output, input)</code></td><td>Efficiency percentage 100 × output / input; input must be positive.</td></tr><tr><td><code>wave_speed</code></td><td><code>wave_speed(frequency, wavelength)</code></td><td>Wave speed v = fλ.</td></tr><tr><td><code>thermal_expansion_length</code></td><td><code>thermal_expansion_length(length, coefficient, delta_T)</code></td><td>Returns L(1 + αΔT), the expanded length.</td></tr><tr><td><code>carnot_efficiency_percent</code></td><td><code>carnot_efficiency_percent(cold_temperature, hot_temperature)</code></td><td>Ideal Carnot efficiency 100(1 − Tc/Th); temperatures must be Kelvin.</td></tr><tr><td><code>frequency</code></td><td><code>frequency(period)</code></td><td>Frequency 1/T; period must be positive.</td></tr><tr><td><code>pendulum_period</code></td><td><code>pendulum_period(length, g)</code></td><td>Small-angle simple pendulum period 2π√(L/g).</td></tr><tr><td><code>gravitational_force</code></td><td><code>gravitational_force(mass1, mass2, distance)</code></td><td>Newtonian attraction Gm₁m₂/r²; distance must be positive.</td></tr><tr><td><code>orbital_speed</code></td><td><code>orbital_speed(central_mass, radius)</code></td><td>Circular orbital speed √(GM/r).</td></tr><tr><td><code>escape_speed</code></td><td><code>escape_speed(central_mass, radius)</code></td><td>Escape speed √(2GM/r).</td></tr><tr><td><code>ideal_gas_pressure</code></td><td><code>ideal_gas_pressure(moles, volume, temperature)</code></td><td>Ideal gas pressure nRT/V; volume and temperature must be positive.</td></tr><tr><td><code>doppler_frequency</code></td><td><code>doppler_frequency(source_frequency, observer_velocity, source_velocity, wave_speed)</code></td><td>Classical Doppler relation f(v + vs)/(v − vo), with speed and velocity-domain checks.</td></tr><tr><td><code>reynolds_number</code></td><td><code>reynolds_number(density, velocity, characteristic_length)</code></td><td>Returns ρvL (the source implementation does not divide by dynamic viscosity).</td></tr></tbody></table></div>
-<h2>Physical quantities and units</h2><p>Use a consistent unit system. The gravitational constant and gas constant in <code>constants()</code> use SI values. The work angle is the one explicit degree-based input. Thermodynamic temperatures used in Carnot and ideal-gas formulas should be absolute Kelvin values.</p><div class="notice">Important implementation detail: <code>centripetal_force(mass, speed)</code> returns m·v² and does not accept radius; <code>reynolds_number(density, velocity, characteristic_length)</code> returns ρvL and does not include viscosity. These exports are exactly as implemented and should not be mistaken for the complete textbook formulas.</div>
+<h2 id="api">Complete exported API and signatures</h2>
+<p>The following table is generated from the module's <code>greenServeFE_module_init</code> registry and native function implementations in <code>gs_physics.c</code>. It lists every registered export, including aliases and array operations. Scalar function argument names are represented as <code>arg1</code>, <code>arg2</code>, etc.; their order and count match the C implementation. The exact implemented expression is shown where available.</p>
+<p><strong>206 registered exports</strong> · 191 scalar/metadata exports with explicit arity · 326 catalogue entries.</p>
+<div class="table-wrap"><table><thead><tr><th>Export</th><th>GSVE call signature</th><th>Source implementation / behavior</th></tr></thead><tbody><tr><td><code>info</code></td><td><code>gs_physics.info(values)</code></td><td>Returns module name, version, scope, units and invalid-input policy.</td></tr>
+<tr><td><code>constants</code></td><td><code>gs_physics.constants(values)</code></td><td>Returns the complete scientific-constants object.</td></tr>
+<tr><td><code>properties</code></td><td><code>gs_physics.properties(values)</code></td><td>Alias of constants().</td></tr>
+<tr><td><code>formulas</code></td><td><code>gs_physics.formulas(values)</code></td><td>Returns the complete searchable formula catalogue.</td></tr>
+<tr><td><code>formula_catalog</code></td><td><code>gs_physics.formula_catalog(values)</code></td><td>Alias of formulas().</td></tr>
+<tr><td><code>laws</code></td><td><code>gs_physics.laws(values)</code></td><td>Alias of formulas().</td></tr>
+<tr><td><code>velocity</code></td><td><code>gs_physics.velocity(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>acceleration</code></td><td><code>gs_physics.acceleration(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]!=0?(v[1]-v[0])/v[2]:NAN</code></td></tr>
+<tr><td><code>displacement</code></td><td><code>gs_physics.displacement(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]+0.5*v[2]*v[1]*v[1]</code></td></tr>
+<tr><td><code>final_velocity</code></td><td><code>gs_physics.final_velocity(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[0]+2*v[1]*v[2]&gt;=0?sqrt(v[0]*v[0]+2*v[1]*v[2]):NAN</code></td></tr>
+<tr><td><code>force</code></td><td><code>gs_physics.force(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>weight_force</code></td><td><code>gs_physics.weight_force(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>friction_force</code></td><td><code>gs_physics.friction_force(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>momentum</code></td><td><code>gs_physics.momentum(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>impulse</code></td><td><code>gs_physics.impulse(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>kinetic_energy</code></td><td><code>gs_physics.kinetic_energy(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;=0?0.5*v[0]*v[1]*v[1]:NAN</code></td></tr>
+<tr><td><code>potential_energy</code></td><td><code>gs_physics.potential_energy(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*v[2]</code></td></tr>
+<tr><td><code>work</code></td><td><code>gs_physics.work(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*cos(v[2]*PI/180.0)</code></td></tr>
+<tr><td><code>power</code></td><td><code>gs_physics.power(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>pressure</code></td><td><code>gs_physics.pressure(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>density</code></td><td><code>gs_physics.density(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>hydrostatic_pressure</code></td><td><code>gs_physics.hydrostatic_pressure(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]&gt;=0&amp;&amp;v[1]&gt;=0&amp;&amp;v[2]&gt;=0?v[0]*v[1]*v[2]:NAN</code></td></tr>
+<tr><td><code>buoyant_force</code></td><td><code>gs_physics.buoyant_force(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]&gt;=0&amp;&amp;v[1]&gt;=0&amp;&amp;v[2]&gt;=0?v[0]*v[1]*v[2]:NAN</code></td></tr>
+<tr><td><code>centripetal_force</code></td><td><code>gs_physics.centripetal_force(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]*v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>spring_force</code></td><td><code>gs_physics.spring_force(arg1, arg2)</code></td><td>C implementation: <code>-v[0]*v[1]</code></td></tr>
+<tr><td><code>spring_energy</code></td><td><code>gs_physics.spring_energy(arg1, arg2)</code></td><td>C implementation: <code>0.5*v[0]*v[1]*v[1]</code></td></tr>
+<tr><td><code>heat</code></td><td><code>gs_physics.heat(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*v[2]</code></td></tr>
+<tr><td><code>latent_heat</code></td><td><code>gs_physics.latent_heat(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>efficiency_percent</code></td><td><code>gs_physics.efficiency_percent(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?100*v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>wave_speed</code></td><td><code>gs_physics.wave_speed(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>thermal_expansion_length</code></td><td><code>gs_physics.thermal_expansion_length(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*(1+v[1]*v[2])</code></td></tr>
+<tr><td><code>carnot_efficiency_percent</code></td><td><code>gs_physics.carnot_efficiency_percent(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0&amp;&amp;v[0]&gt;=0&amp;&amp;v[0]&lt;=v[1]?100*(1-v[0]/v[1]):NAN</code></td></tr>
+<tr><td><code>frequency</code></td><td><code>gs_physics.frequency(arg1)</code></td><td>C implementation: <code>v[0]&gt;0?1/v[0]:NAN</code></td></tr>
+<tr><td><code>celsius_to_kelvin</code></td><td><code>gs_physics.celsius_to_kelvin(arg1)</code></td><td>C implementation: <code>v[0]+273.15</code></td></tr>
+<tr><td><code>celsius_to_fahrenheit</code></td><td><code>gs_physics.celsius_to_fahrenheit(arg1)</code></td><td>C implementation: <code>v[0]*9.0/5.0+32.0</code></td></tr>
+<tr><td><code>fahrenheit_to_celsius</code></td><td><code>gs_physics.fahrenheit_to_celsius(arg1)</code></td><td>C implementation: <code>(v[0]-32.0)*5.0/9.0</code></td></tr>
+<tr><td><code>heat_engine_efficiency_percent</code></td><td><code>gs_physics.heat_engine_efficiency_percent(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?100*v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>pendulum_period</code></td><td><code>gs_physics.pendulum_period(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[1]&gt;0?2*PI*sqrt(v[0]/v[1]):NAN</code></td></tr>
+<tr><td><code>gravitational_force</code></td><td><code>gs_physics.gravitational_force(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]&gt;=0&amp;&amp;v[1]&gt;=0&amp;&amp;v[2]&gt;0?G_CONST*v[0]*v[1]/(v[2]*v[2]):NAN</code></td></tr>
+<tr><td><code>orbital_speed</code></td><td><code>gs_physics.orbital_speed(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;=0&amp;&amp;v[1]&gt;0?sqrt(G_CONST*v[0]/v[1]):NAN</code></td></tr>
+<tr><td><code>escape_speed</code></td><td><code>gs_physics.escape_speed(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;=0&amp;&amp;v[1]&gt;0?sqrt(2*G_CONST*v[0]/v[1]):NAN</code></td></tr>
+<tr><td><code>ideal_gas_pressure</code></td><td><code>gs_physics.ideal_gas_pressure(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]&gt;=0&amp;&amp;v[1]&gt;0&amp;&amp;v[2]&gt;=0?v[0]*R_GAS*v[2]/v[1]:NAN</code></td></tr>
+<tr><td><code>doppler_frequency</code></td><td><code>gs_physics.doppler_frequency(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[3]&gt;0&amp;&amp;fabs(v[1])&lt;v[3]&amp;&amp;fabs(v[2])&lt;v[3]?v[0]*(v[3]+v[2])/(v[3]-v[1]):NAN</code></td></tr>
+<tr><td><code>reynolds_number</code></td><td><code>gs_physics.reynolds_number(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]&gt;=0&amp;&amp;v[1]&gt;=0&amp;&amp;v[2]&gt;0?v[0]*v[1]/v[2]:NAN</code></td></tr>
+<tr><td><code>projectile_range</code></td><td><code>gs_physics.projectile_range(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?v[0]*v[0]*sin(2*v[1]*PI/180.0)/v[2]:NAN</code></td></tr>
+<tr><td><code>projectile_max_height</code></td><td><code>gs_physics.projectile_max_height(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?v[0]*v[0]*pow(sin(v[1]*PI/180.0),2)/(2*v[2]):NAN</code></td></tr>
+<tr><td><code>projectile_flight_time</code></td><td><code>gs_physics.projectile_flight_time(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?2*v[0]*sin(v[1]*PI/180.0)/v[2]:NAN</code></td></tr>
+<tr><td><code>angular_velocity</code></td><td><code>gs_physics.angular_velocity(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>angular_acceleration</code></td><td><code>gs_physics.angular_acceleration(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>torque</code></td><td><code>gs_physics.torque(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*sin(v[2]*PI/180.0)</code></td></tr>
+<tr><td><code>rotational_kinetic_energy</code></td><td><code>gs_physics.rotational_kinetic_energy(arg1, arg2)</code></td><td>C implementation: <code>0.5*v[0]*v[1]*v[1]</code></td></tr>
+<tr><td><code>angular_momentum</code></td><td><code>gs_physics.angular_momentum(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>stress</code></td><td><code>gs_physics.stress(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>strain</code></td><td><code>gs_physics.strain(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>young_modulus</code></td><td><code>gs_physics.young_modulus(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>bulk_modulus</code></td><td><code>gs_physics.bulk_modulus(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]!=0?-v[0]/(v[1]/v[2]):NAN</code></td></tr>
+<tr><td><code>orbital_period</code></td><td><code>gs_physics.orbital_period(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[1]&gt;0?2*PI*sqrt(v[0]*v[0]*v[0]/(G_CONST*v[1])):NAN</code></td></tr>
+<tr><td><code>kepler_period</code></td><td><code>gs_physics.kepler_period(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[1]&gt;0?2*PI*sqrt(v[0]*v[0]*v[0]/(G_CONST*v[1])):NAN</code></td></tr>
+<tr><td><code>gravitational_field_strength</code></td><td><code>gs_physics.gravitational_field_strength(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?G_CONST*v[0]/(v[1]*v[1]):NAN</code></td></tr>
+<tr><td><code>gravitational_potential</code></td><td><code>gs_physics.gravitational_potential(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?-G_CONST*v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>gravitational_potential_energy</code></td><td><code>gs_physics.gravitational_potential_energy(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?-G_CONST*v[0]*v[1]/v[2]:NAN</code></td></tr>
+<tr><td><code>centripetal_force_exact</code></td><td><code>gs_physics.centripetal_force_exact(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?v[0]*v[1]*v[1]/v[2]:NAN</code></td></tr>
+<tr><td><code>spring_period</code></td><td><code>gs_physics.spring_period(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[1]&gt;0?2*PI*sqrt(v[0]/v[1]):NAN</code></td></tr>
+<tr><td><code>shm_displacement</code></td><td><code>gs_physics.shm_displacement(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[0]*cos(v[1]*v[2]+v[3])</code></td></tr>
+<tr><td><code>shm_velocity</code></td><td><code>gs_physics.shm_velocity(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>-v[0]*v[1]*sin(v[1]*v[2]+v[3])</code></td></tr>
+<tr><td><code>shm_acceleration</code></td><td><code>gs_physics.shm_acceleration(arg1, arg2)</code></td><td>C implementation: <code>-v[0]*v[0]*v[1]</code></td></tr>
+<tr><td><code>pascal_hydraulic_force</code></td><td><code>gs_physics.pascal_hydraulic_force(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]*v[2]/v[1]:NAN</code></td></tr>
+<tr><td><code>continuity_velocity</code></td><td><code>gs_physics.continuity_velocity(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?v[0]*v[1]/v[2]:NAN</code></td></tr>
+<tr><td><code>bernoulli_pressure</code></td><td><code>gs_physics.bernoulli_pressure(arg1, arg2, arg3, arg4, arg5, arg6)</code></td><td>C implementation: <code>v[0]+0.5*v[1]*(v[2]*v[2]-v[3]*v[3])+v[1]*G_STANDARD*(v[4]-v[5])</code></td></tr>
+<tr><td><code>torricelli_speed</code></td><td><code>gs_physics.torricelli_speed(arg1)</code></td><td>C implementation: <code>v[0]&gt;=0?sqrt(2*G_STANDARD*v[0]):NAN</code></td></tr>
+<tr><td><code>poiseuille_flow</code></td><td><code>gs_physics.poiseuille_flow(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[2]&gt;0&amp;&amp;v[3]&gt;0?PI*pow(v[0],4)*v[1]/(8*v[2]*v[3]):NAN</code></td></tr>
+<tr><td><code>stokes_drag</code></td><td><code>gs_physics.stokes_drag(arg1, arg2, arg3)</code></td><td>C implementation: <code>6*PI*v[0]*v[1]*v[2]</code></td></tr>
+<tr><td><code>surface_tension</code></td><td><code>gs_physics.surface_tension(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>liquid_drop_pressure</code></td><td><code>gs_physics.liquid_drop_pressure(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?2*v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>soap_bubble_pressure</code></td><td><code>gs_physics.soap_bubble_pressure(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?4*v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>area_expansion</code></td><td><code>gs_physics.area_expansion(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*v[2]</code></td></tr>
+<tr><td><code>volume_expansion</code></td><td><code>gs_physics.volume_expansion(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*v[2]</code></td></tr>
+<tr><td><code>specific_heat_capacity</code></td><td><code>gs_physics.specific_heat_capacity(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]!=0&amp;&amp;v[1]!=0?v[2]/(v[0]*v[1]):NAN</code></td></tr>
+<tr><td><code>heat_capacity</code></td><td><code>gs_physics.heat_capacity(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>thermal_conduction_power</code></td><td><code>gs_physics.thermal_conduction_power(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[3]&gt;0?v[0]*v[1]*v[2]/v[3]:NAN</code></td></tr>
+<tr><td><code>ideal_gas_density</code></td><td><code>gs_physics.ideal_gas_density(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?v[0]*v[1]/(R_GAS*v[2]):NAN</code></td></tr>
+<tr><td><code>rms_molecular_speed</code></td><td><code>gs_physics.rms_molecular_speed(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0&amp;&amp;v[0]&gt;=0?sqrt(3*R_GAS*v[0]/v[1]):NAN</code></td></tr>
+<tr><td><code>mean_molecular_kinetic_energy</code></td><td><code>gs_physics.mean_molecular_kinetic_energy(arg1)</code></td><td>C implementation: <code>1.5*K_BOLTZMANN*v[0]</code></td></tr>
+<tr><td><code>adiabatic_pressure</code></td><td><code>gs_physics.adiabatic_pressure(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[1]&gt;0&amp;&amp;v[2]&gt;0? v[0]*pow(v[1]/v[2],v[3]):NAN</code></td></tr>
+<tr><td><code>boltzmann_entropy</code></td><td><code>gs_physics.boltzmann_entropy(arg1)</code></td><td>C implementation: <code>v[0]&gt;0?K_BOLTZMANN*log(v[0]):NAN</code></td></tr>
+<tr><td><code>gibbs_free_energy</code></td><td><code>gs_physics.gibbs_free_energy(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]-v[1]*v[2]</code></td></tr>
+<tr><td><code>sound_speed_ideal_gas</code></td><td><code>gs_physics.sound_speed_ideal_gas(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]&gt;=0&amp;&amp;v[1]&gt;=0&amp;&amp;v[2]&gt;0?sqrt(v[0]*R_GAS*v[1]/v[2]):NAN</code></td></tr>
+<tr><td><code>wave_number</code></td><td><code>gs_physics.wave_number(arg1)</code></td><td>C implementation: <code>2*PI/v[0]</code></td></tr>
+<tr><td><code>sound_level_db</code></td><td><code>gs_physics.sound_level_db(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[1]&gt;0?10*log10(v[0]/v[1]):NAN</code></td></tr>
+<tr><td><code>beat_frequency</code></td><td><code>gs_physics.beat_frequency(arg1, arg2)</code></td><td>C implementation: <code>fabs(v[0]-v[1])</code></td></tr>
+<tr><td><code>string_harmonic_frequency</code></td><td><code>gs_physics.string_harmonic_frequency(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?v[0]*v[1]/(2*v[2]):NAN</code></td></tr>
+<tr><td><code>closed_pipe_harmonic_frequency</code></td><td><code>gs_physics.closed_pipe_harmonic_frequency(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?(2*v[0]-1)*v[1]/(4*v[2]):NAN</code></td></tr>
+<tr><td><code>refractive_index</code></td><td><code>gs_physics.refractive_index(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>snell_refracted_angle</code></td><td><code>gs_physics.snell_refracted_angle(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[2]&gt;0?asin(fmax(-1.0,fmin(1.0,v[0]*sin(v[1]*PI/180.0)/v[2])))*180.0/PI:NAN</code></td></tr>
+<tr><td><code>critical_angle</code></td><td><code>gs_physics.critical_angle(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;v[1]&amp;&amp;v[0]&gt;0?asin(v[1]/v[0])*180.0/PI:NAN</code></td></tr>
+<tr><td><code>apparent_depth</code></td><td><code>gs_physics.apparent_depth(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>optical_path_length</code></td><td><code>gs_physics.optical_path_length(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>lens_power</code></td><td><code>gs_physics.lens_power(arg1)</code></td><td>C implementation: <code>v[0]!=0?1/v[0]:NAN</code></td></tr>
+<tr><td><code>lens_maker_focal_length</code></td><td><code>gs_physics.lens_maker_focal_length(arg1, arg2, arg3)</code></td><td>C implementation: <code>(v[0]!=0&amp;&amp;v[1]!=0&amp;&amp;v[2]!=0)?1/((v[0]-1)*(1/v[1]-1/v[2])):NAN</code></td></tr>
+<tr><td><code>magnification</code></td><td><code>gs_physics.magnification(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>young_slit_spacing</code></td><td><code>gs_physics.young_slit_spacing(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?v[0]*v[1]/v[2]:NAN</code></td></tr>
+<tr><td><code>single_slit_minimum_angle</code></td><td><code>gs_physics.single_slit_minimum_angle(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]&gt;0?asin(fmax(-1.0,fmin(1.0,v[1]*v[2]/v[0])))*180.0/PI:NAN</code></td></tr>
+<tr><td><code>diffraction_grating_angle</code></td><td><code>gs_physics.diffraction_grating_angle(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]&gt;0?asin(fmax(-1.0,fmin(1.0,v[1]*v[2]/v[0])))*180.0/PI:NAN</code></td></tr>
+<tr><td><code>rayleigh_resolution_angle</code></td><td><code>gs_physics.rayleigh_resolution_angle(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?1.22*v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>malus_intensity</code></td><td><code>gs_physics.malus_intensity(arg1, arg2)</code></td><td>C implementation: <code>v[0]*pow(cos(v[1]*PI/180.0),2)</code></td></tr>
+<tr><td><code>brewster_angle</code></td><td><code>gs_physics.brewster_angle(arg1, arg2)</code></td><td>C implementation: <code>atan(v[0]/v[1])*180.0/PI</code></td></tr>
+<tr><td><code>electric_charge</code></td><td><code>gs_physics.electric_charge(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>electrical_energy</code></td><td><code>gs_physics.electrical_energy(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*v[2]</code></td></tr>
+<tr><td><code>coulomb_force</code></td><td><code>gs_physics.coulomb_force(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?(1/(4*PI*EPSILON_0))*fabs(v[0]*v[1])/(v[2]*v[2]):NAN</code></td></tr>
+<tr><td><code>point_electric_field</code></td><td><code>gs_physics.point_electric_field(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?(1/(4*PI*EPSILON_0))*fabs(v[0])/(v[1]*v[1]):NAN</code></td></tr>
+<tr><td><code>point_electric_potential</code></td><td><code>gs_physics.point_electric_potential(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?(1/(4*PI*EPSILON_0))*v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>electric_potential</code></td><td><code>gs_physics.electric_potential(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>electric_flux</code></td><td><code>gs_physics.electric_flux(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*cos(v[2]*PI/180.0)</code></td></tr>
+<tr><td><code>ohm_voltage</code></td><td><code>gs_physics.ohm_voltage(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>resistance</code></td><td><code>gs_physics.resistance(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?v[0]*v[1]/v[2]:NAN</code></td></tr>
+<tr><td><code>electric_power</code></td><td><code>gs_physics.electric_power(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>capacitance</code></td><td><code>gs_physics.capacitance(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>parallel_plate_capacitance</code></td><td><code>gs_physics.parallel_plate_capacitance(arg1, arg2)</code></td><td>C implementation: <code>EPSILON_0*v[0]/v[1]</code></td></tr>
+<tr><td><code>dielectric_capacitance</code></td><td><code>gs_physics.dielectric_capacitance(arg1, arg2, arg3)</code></td><td>C implementation: <code>EPSILON_0*v[0]*v[1]/v[2]</code></td></tr>
+<tr><td><code>capacitor_energy</code></td><td><code>gs_physics.capacitor_energy(arg1, arg2)</code></td><td>C implementation: <code>0.5*v[0]*v[1]*v[1]</code></td></tr>
+<tr><td><code>rc_time_constant</code></td><td><code>gs_physics.rc_time_constant(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>rc_charging_charge</code></td><td><code>gs_physics.rc_charging_charge(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[1]&gt;=0&amp;&amp;v[2]&gt;0?v[0]*v[1]*(1-exp(-v[3]/(v[0]*v[2]))):NAN</code></td></tr>
+<tr><td><code>rc_discharging_charge</code></td><td><code>gs_physics.rc_discharging_charge(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[1]&gt;0&amp;&amp;v[2]&gt;0?v[0]*exp(-v[3]/(v[1]*v[2])):NAN</code></td></tr>
+<tr><td><code>magnetic_force_charge</code></td><td><code>gs_physics.magnetic_force_charge(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>fabs(v[0]*v[1]*v[2]*sin(v[3]*PI/180.0))</code></td></tr>
+<tr><td><code>magnetic_force_wire</code></td><td><code>gs_physics.magnetic_force_wire(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>fabs(v[0]*v[1]*v[2]*sin(v[3]*PI/180.0))</code></td></tr>
+<tr><td><code>long_wire_magnetic_field</code></td><td><code>gs_physics.long_wire_magnetic_field(arg1, arg2)</code></td><td>C implementation: <code>MU_0*v[0]/(2*PI*v[1])</code></td></tr>
+<tr><td><code>solenoid_magnetic_field</code></td><td><code>gs_physics.solenoid_magnetic_field(arg1, arg2)</code></td><td>C implementation: <code>MU_0*v[0]*v[1]</code></td></tr>
+<tr><td><code>magnetic_flux</code></td><td><code>gs_physics.magnetic_flux(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*cos(v[2]*PI/180.0)</code></td></tr>
+<tr><td><code>magnetic_dipole_moment</code></td><td><code>gs_physics.magnetic_dipole_moment(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*v[2]</code></td></tr>
+<tr><td><code>coil_torque</code></td><td><code>gs_physics.coil_torque(arg1, arg2, arg3, arg4, arg5)</code></td><td>C implementation: <code>v[0]*v[1]*v[2]*v[3]*sin(v[4]*PI/180.0)</code></td></tr>
+<tr><td><code>motional_emf</code></td><td><code>gs_physics.motional_emf(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*v[2]</code></td></tr>
+<tr><td><code>inductor_energy</code></td><td><code>gs_physics.inductor_energy(arg1, arg2)</code></td><td>C implementation: <code>0.5*v[0]*v[1]*v[1]</code></td></tr>
+<tr><td><code>rl_time_constant</code></td><td><code>gs_physics.rl_time_constant(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]/v[1]:NAN</code></td></tr>
+<tr><td><code>transformer_secondary_voltage</code></td><td><code>gs_physics.transformer_secondary_voltage(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]!=0?v[0]*v[1]/v[2]:NAN</code></td></tr>
+<tr><td><code>transformer_secondary_current</code></td><td><code>gs_physics.transformer_secondary_current(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]!=0?v[0]*v[1]/v[2]:NAN</code></td></tr>
+<tr><td><code>ac_rms_value</code></td><td><code>gs_physics.ac_rms_value(arg1)</code></td><td>C implementation: <code>v[0]/sqrt(2)</code></td></tr>
+<tr><td><code>inductive_reactance</code></td><td><code>gs_physics.inductive_reactance(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>capacitive_reactance</code></td><td><code>gs_physics.capacitive_reactance(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[1]&gt;0?1/(v[0]*v[1]):NAN</code></td></tr>
+<tr><td><code>impedance</code></td><td><code>gs_physics.impedance(arg1, arg2, arg3)</code></td><td>C implementation: <code>sqrt(v[0]*v[0]+(v[1]-v[2])*(v[1]-v[2]))</code></td></tr>
+<tr><td><code>ac_average_power</code></td><td><code>gs_physics.ac_average_power(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*v[1]*cos(v[2]*PI/180.0)</code></td></tr>
+<tr><td><code>rlc_resonance_frequency</code></td><td><code>gs_physics.rlc_resonance_frequency(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[1]&gt;0?1/(2*PI*sqrt(v[0]*v[1])):NAN</code></td></tr>
+<tr><td><code>electromagnetic_wave_speed</code></td><td><code>gs_physics.electromagnetic_wave_speed(arg1, arg2)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[1]&gt;0?1/sqrt(v[0]*v[1]):NAN</code></td></tr>
+<tr><td><code>electromagnetic_energy_density</code></td><td><code>gs_physics.electromagnetic_energy_density(arg1, arg2)</code></td><td>C implementation: <code>0.5*EPSILON_0*v[0]*v[0]+v[1]*v[1]/(2*MU_0)</code></td></tr>
+<tr><td><code>radiation_pressure</code></td><td><code>gs_physics.radiation_pressure(arg1, arg2)</code></td><td>C implementation: <code>v[1]==0?v[0]/C_LIGHT:2*v[0]/C_LIGHT</code></td></tr>
+<tr><td><code>lorentz_factor</code></td><td><code>gs_physics.lorentz_factor(arg1, arg2)</code></td><td>C implementation: <code>fabs(v[0])&lt;v[1]&amp;&amp;v[1]&gt;0?1/sqrt(1-v[0]*v[0]/(v[1]*v[1])):NAN</code></td></tr>
+<tr><td><code>time_dilation</code></td><td><code>gs_physics.time_dilation(arg1, arg2)</code></td><td>C implementation: <code>fabs(v[1])&lt;C_LIGHT?v[0]/sqrt(1-v[1]*v[1]/(C_LIGHT*C_LIGHT)):NAN</code></td></tr>
+<tr><td><code>length_contraction</code></td><td><code>gs_physics.length_contraction(arg1, arg2)</code></td><td>C implementation: <code>fabs(v[1])&lt;C_LIGHT?v[0]*sqrt(1-v[1]*v[1]/(C_LIGHT*C_LIGHT)):NAN</code></td></tr>
+<tr><td><code>relativistic_momentum</code></td><td><code>gs_physics.relativistic_momentum(arg1, arg2)</code></td><td>C implementation: <code>fabs(v[1])&lt;C_LIGHT?v[0]*v[1]/sqrt(1-v[1]*v[1]/(C_LIGHT*C_LIGHT)):NAN</code></td></tr>
+<tr><td><code>rest_energy</code></td><td><code>gs_physics.rest_energy(arg1)</code></td><td>C implementation: <code>v[0]*C_LIGHT*C_LIGHT</code></td></tr>
+<tr><td><code>relativistic_total_energy</code></td><td><code>gs_physics.relativistic_total_energy(arg1, arg2)</code></td><td>C implementation: <code>sqrt(v[0]*v[0]*C_LIGHT*C_LIGHT*C_LIGHT*C_LIGHT+v[1]*v[1]*C_LIGHT*C_LIGHT)</code></td></tr>
+<tr><td><code>relativistic_velocity_addition</code></td><td><code>gs_physics.relativistic_velocity_addition(arg1, arg2)</code></td><td>C implementation: <code>(1+v[0]*v[1]/(C_LIGHT*C_LIGHT))!=0?(v[0]+v[1])/(1+v[0]*v[1]/(C_LIGHT*C_LIGHT)):NAN</code></td></tr>
+<tr><td><code>photon_energy</code></td><td><code>gs_physics.photon_energy(arg1)</code></td><td>C implementation: <code>H_PLANCK*v[0]</code></td></tr>
+<tr><td><code>photon_momentum</code></td><td><code>gs_physics.photon_momentum(arg1)</code></td><td>C implementation: <code>H_PLANCK/v[0]</code></td></tr>
+<tr><td><code>de_broglie_wavelength</code></td><td><code>gs_physics.de_broglie_wavelength(arg1)</code></td><td>C implementation: <code>H_PLANCK/v[0]</code></td></tr>
+<tr><td><code>photoelectric_max_kinetic_energy</code></td><td><code>gs_physics.photoelectric_max_kinetic_energy(arg1, arg2)</code></td><td>C implementation: <code>H_PLANCK*v[0]-v[1]</code></td></tr>
+<tr><td><code>photoelectric_stopping_voltage</code></td><td><code>gs_physics.photoelectric_stopping_voltage(arg1)</code></td><td>C implementation: <code>v[0]/E_CHARGE</code></td></tr>
+<tr><td><code>compton_wavelength_shift</code></td><td><code>gs_physics.compton_wavelength_shift(arg1)</code></td><td>C implementation: <code>H_PLANCK/(M_ELECTRON*C_LIGHT)*(1-cos(v[0]*PI/180.0))</code></td></tr>
+<tr><td><code>uncertainty_product</code></td><td><code>gs_physics.uncertainty_product(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>quantum_oscillator_energy</code></td><td><code>gs_physics.quantum_oscillator_energy(arg1, arg2)</code></td><td>C implementation: <code>(v[0]+0.5)*HBAR*v[1]</code></td></tr>
+<tr><td><code>tunneling_kappa</code></td><td><code>gs_physics.tunneling_kappa(arg1, arg2, arg3)</code></td><td>C implementation: <code>sqrt(2*v[0]*(v[1]-v[2]))/HBAR</code></td></tr>
+<tr><td><code>tunneling_probability_approx</code></td><td><code>gs_physics.tunneling_probability_approx(arg1, arg2)</code></td><td>C implementation: <code>exp(-2*v[0]*v[1])</code></td></tr>
+<tr><td><code>bohr_orbit_radius</code></td><td><code>gs_physics.bohr_orbit_radius(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]*v[0]*5.29177210903e-11/v[1]:NAN</code></td></tr>
+<tr><td><code>bohr_energy_level_ev</code></td><td><code>gs_physics.bohr_energy_level_ev(arg1, arg2)</code></td><td>C implementation: <code>-13.6*v[0]*v[0]/(v[1]*v[1])</code></td></tr>
+<tr><td><code>rydberg_wavelength</code></td><td><code>gs_physics.rydberg_wavelength(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]&gt;0&amp;&amp;v[2]&gt;v[1]?1/(RYDBERG*v[0]*v[0]*(1/(v[1]*v[1])-1/(v[2]*v[2]))):NAN</code></td></tr>
+<tr><td><code>radioactive_remaining</code></td><td><code>gs_physics.radioactive_remaining(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*exp(-v[1]*v[2])</code></td></tr>
+<tr><td><code>radioactive_activity</code></td><td><code>gs_physics.radioactive_activity(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>radioactive_half_life</code></td><td><code>gs_physics.radioactive_half_life(arg1)</code></td><td>C implementation: <code>v[0]&gt;0?log(2)/v[0]:NAN</code></td></tr>
+<tr><td><code>radioactive_mean_lifetime</code></td><td><code>gs_physics.radioactive_mean_lifetime(arg1)</code></td><td>C implementation: <code>v[0]&gt;0?1/v[0]:NAN</code></td></tr>
+<tr><td><code>nuclear_mass_energy</code></td><td><code>gs_physics.nuclear_mass_energy(arg1, arg2)</code></td><td>C implementation: <code>(v[0]-v[1])*C_LIGHT*C_LIGHT</code></td></tr>
+<tr><td><code>stefan_boltzmann_power</code></td><td><code>gs_physics.stefan_boltzmann_power(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]*SIGMA_SB*v[1]*pow(v[2],4)</code></td></tr>
+<tr><td><code>net_radiation_power</code></td><td><code>gs_physics.net_radiation_power(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[0]*SIGMA_SB*v[1]*(pow(v[2],4)-pow(v[3],4))</code></td></tr>
+<tr><td><code>wien_peak_wavelength</code></td><td><code>gs_physics.wien_peak_wavelength(arg1)</code></td><td>C implementation: <code>WIEN_B/v[0]</code></td></tr>
+<tr><td><code>hubble_velocity</code></td><td><code>gs_physics.hubble_velocity(arg1, arg2)</code></td><td>C implementation: <code>v[0]*v[1]</code></td></tr>
+<tr><td><code>schwarzschild_radius</code></td><td><code>gs_physics.schwarzschild_radius(arg1)</code></td><td>C implementation: <code>2*G_CONST*v[0]/(C_LIGHT*C_LIGHT)</code></td></tr>
+<tr><td><code>critical_density</code></td><td><code>gs_physics.critical_density(arg1)</code></td><td>C implementation: <code>3*v[0]*v[0]/(8*PI*G_CONST)</code></td></tr>
+<tr><td><code>hall_coefficient</code></td><td><code>gs_physics.hall_coefficient(arg1, arg2)</code></td><td>C implementation: <code>1/(v[0]*v[1])</code></td></tr>
+<tr><td><code>hall_voltage</code></td><td><code>gs_physics.hall_voltage(arg1, arg2, arg3, arg4, arg5)</code></td><td>C implementation: <code>v[2]!=0&amp;&amp;v[4]!=0?v[0]*v[1]/(v[2]*v[3]*v[4]):NAN</code></td></tr>
+<tr><td><code>drift_velocity</code></td><td><code>gs_physics.drift_velocity(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[1]*v[2]*v[3]!=0?v[0]/(v[1]*v[2]*v[3]):NAN</code></td></tr>
+<tr><td><code>bragg_spacing</code></td><td><code>gs_physics.bragg_spacing(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[1]!=0?v[0]*v[2]/(2*sin(v[1]*PI/180.0)):NAN</code></td></tr>
+<tr><td><code>electric_resistivity</code></td><td><code>gs_physics.electric_resistivity(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[2]&gt;0?v[0]*v[2]/v[1]:NAN</code></td></tr>
+<tr><td><code>diode_current</code></td><td><code>gs_physics.diode_current(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[3]&gt;0?v[0]*(exp(E_CHARGE*v[1]/(v[2]*K_BOLTZMANN*v[3]))-1):NAN</code></td></tr>
+<tr><td><code>semiconductor_conductivity</code></td><td><code>gs_physics.semiconductor_conductivity(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>E_CHARGE*(v[0]*v[1]+v[2]*v[3])</code></td></tr>
+<tr><td><code>debye_temperature</code></td><td><code>gs_physics.debye_temperature(arg1)</code></td><td>C implementation: <code>HBAR*v[0]/K_BOLTZMANN</code></td></tr>
+<tr><td><code>stellar_luminosity</code></td><td><code>gs_physics.stellar_luminosity(arg1, arg2)</code></td><td>C implementation: <code>4*PI*v[0]*v[0]*SIGMA_SB*v[1]*v[1]*v[1]*v[1]</code></td></tr>
+<tr><td><code>inverse_square_flux</code></td><td><code>gs_physics.inverse_square_flux(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]/(4*PI*v[1]*v[1]):NAN</code></td></tr>
+<tr><td><code>redshift</code></td><td><code>gs_physics.redshift(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?(v[0]-v[1])/v[1]:NAN</code></td></tr>
+<tr><td><code>forward_difference</code></td><td><code>gs_physics.forward_difference(arg1, arg2, arg3)</code></td><td>C implementation: <code>(v[2]!=0?(v[1]-v[0])/v[2]:NAN)</code></td></tr>
+<tr><td><code>central_difference</code></td><td><code>gs_physics.central_difference(arg1, arg2, arg3)</code></td><td>C implementation: <code>(v[2]!=0?(v[0]-v[1])/(2*v[2]):NAN)</code></td></tr>
+<tr><td><code>second_difference</code></td><td><code>gs_physics.second_difference(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>(v[3]!=0?(v[0]-2*v[1]+v[2])/(v[3]*v[3]):NAN)</code></td></tr>
+<tr><td><code>euler_step</code></td><td><code>gs_physics.euler_step(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[0]+v[1]*v[2]</code></td></tr>
+<tr><td><code>runge_kutta4_step</code></td><td><code>gs_physics.runge_kutta4_step(arg1, arg2, arg3, arg4, arg5, arg6)</code></td><td>C implementation: <code>v[0]+v[1]*(v[2]+2*v[3]+2*v[4]+v[5])/6</code></td></tr>
+<tr><td><code>absolute_error</code></td><td><code>gs_physics.absolute_error(arg1, arg2)</code></td><td>C implementation: <code>fabs(v[0]-v[1])</code></td></tr>
+<tr><td><code>relative_error</code></td><td><code>gs_physics.relative_error(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?fabs(v[0]-v[1])/fabs(v[1]):NAN</code></td></tr>
+<tr><td><code>percentage_error</code></td><td><code>gs_physics.percentage_error(arg1, arg2)</code></td><td>C implementation: <code>v[1]!=0?100*fabs(v[0]-v[1])/fabs(v[1]):NAN</code></td></tr>
+<tr><td><code>standard_error</code></td><td><code>gs_physics.standard_error(arg1, arg2)</code></td><td>C implementation: <code>v[1]&gt;0?v[0]/sqrt(v[1]):NAN</code></td></tr>
+<tr><td><code>gradient</code></td><td><code>gs_physics.gradient(arg1, arg2, arg3, arg4)</code></td><td>C implementation: <code>v[2]!=v[0]?(v[3]-v[1])/(v[2]-v[0]):NAN</code></td></tr>
+<tr><td><code>quadratic_discriminant</code></td><td><code>gs_physics.quadratic_discriminant(arg1, arg2, arg3)</code></td><td>C implementation: <code>v[1]*v[1]-4*v[0]*v[2]</code></td></tr>
+<tr><td><code>series_resistance</code></td><td><code>gs_physics.series_resistance(values)</code></td><td>Sum of resistance values in an array.</td></tr>
+<tr><td><code>parallel_resistance</code></td><td><code>gs_physics.parallel_resistance(values)</code></td><td>Equivalent parallel resistance for an array of values.</td></tr>
+<tr><td><code>series_capacitance</code></td><td><code>gs_physics.series_capacitance(values)</code></td><td>Equivalent series capacitance for an array of positive values.</td></tr>
+<tr><td><code>parallel_capacitance</code></td><td><code>gs_physics.parallel_capacitance(values)</code></td><td>Sum of capacitance values in an array.</td></tr>
+<tr><td><code>mean</code></td><td><code>gs_physics.mean(values)</code></td><td>Arithmetic mean of a numeric array.</td></tr>
+<tr><td><code>population_variance</code></td><td><code>gs_physics.population_variance(values)</code></td><td>Population variance of a numeric array.</td></tr>
+<tr><td><code>sample_variance</code></td><td><code>gs_physics.sample_variance(values)</code></td><td>Sample variance of a numeric array (requires at least two values).</td></tr>
+<tr><td><code>standard_deviation</code></td><td><code>gs_physics.standard_deviation(values)</code></td><td>Population standard deviation of a numeric array.</td></tr>
+<tr><td><code>sum</code></td><td><code>gs_physics.sum(values)</code></td><td>Sum of a numeric array.</td></tr></tbody></table></div>
+<h2 id="constants">Scientific constants</h2>
+<p><code>constants()</code> and its alias <code>properties()</code> return all of the following fields. Values below reflect the definitions and derived values in the C source; rounded display values are for readability.</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Value</th><th>Unit</th><th>Meaning</th></tr></thead><tbody><tr><td><code>G</code></td><td>6.67430 × 10⁻¹¹</td><td>m³ kg⁻¹ s⁻²</td><td>Gravitational constant</td></tr>
+<tr><td><code>c</code></td><td>299792458</td><td>m/s</td><td>Speed of light in vacuum</td></tr>
+<tr><td><code>h</code></td><td>6.62607015 × 10⁻³⁴</td><td>J s</td><td>Planck constant</td></tr>
+<tr><td><code>hbar</code></td><td>1.054571817… × 10⁻³⁴</td><td>J s</td><td>Reduced Planck constant</td></tr>
+<tr><td><code>e</code></td><td>1.602176634 × 10⁻¹⁹</td><td>C</td><td>Elementary charge</td></tr>
+<tr><td><code>electron_mass</code></td><td>9.1093837015 × 10⁻³¹</td><td>kg</td><td>Electron mass</td></tr>
+<tr><td><code>proton_mass</code></td><td>1.67262192369 × 10⁻²⁷</td><td>kg</td><td>Proton mass</td></tr>
+<tr><td><code>k_B</code></td><td>1.380649 × 10⁻²³</td><td>J/K</td><td>Boltzmann constant</td></tr>
+<tr><td><code>N_A</code></td><td>6.02214076 × 10²³</td><td>mol⁻¹</td><td>Avogadro constant</td></tr>
+<tr><td><code>R</code></td><td>8.31446261815324</td><td>J mol⁻¹ K⁻¹</td><td>Molar gas constant</td></tr>
+<tr><td><code>epsilon_0</code></td><td>8.8541878128 × 10⁻¹²</td><td>F/m</td><td>Vacuum permittivity</td></tr>
+<tr><td><code>mu_0</code></td><td>1.25663706212 × 10⁻⁶</td><td>N/A²</td><td>Vacuum permeability value used by module</td></tr>
+<tr><td><code>g_standard</code></td><td>9.80665</td><td>m/s²</td><td>Standard gravity</td></tr>
+<tr><td><code>sigma_SB</code></td><td>5.670374419 × 10⁻⁸</td><td>W m⁻² K⁻⁴</td><td>Stefan–Boltzmann constant</td></tr>
+<tr><td><code>wien_b</code></td><td>2.897771955 × 10⁻³</td><td>m K</td><td>Wien displacement constant</td></tr>
+<tr><td><code>rydberg</code></td><td>1.0973731568160 × 10⁷</td><td>m⁻¹</td><td>Rydberg constant</td></tr>
+<tr><td><code>coulomb_k</code></td><td>1/(4πε₀)</td><td>N m²/C²</td><td>Coulomb constant derived from epsilon_0</td></tr>
+<tr><td><code>bohr_radius</code></td><td>5.29177210903 × 10⁻¹¹</td><td>m</td><td>Bohr radius</td></tr>
+<tr><td><code>atomic_mass_unit</code></td><td>1.66053906660 × 10⁻²⁷</td><td>kg</td><td>Atomic mass unit</td></tr>
+<tr><td><code>faraday</code></td><td>N_A × e</td><td>C/mol</td><td>Faraday constant</td></tr>
+<tr><td><code>stefan_boltzmann</code></td><td>sigma_SB</td><td>W m⁻² K⁻⁴</td><td>Alias of Stefan–Boltzmann constant</td></tr></tbody></table></div>
+<h2 id="catalogue">Complete physics formula catalogue</h2>
+<p><code>formulas()</code>, <code>formula_catalog()</code> and <code>laws()</code> return the same machine-readable array. Each record contains <code>name</code>, <code>domain</code>, <code>equation</code>, <code>variables</code>, <code>units</code> and <code>property</code>. This table reproduces every catalogue record declared in the C source.</p>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Domain</th><th>Equation</th><th>Variables</th><th>Units</th><th>Property / notes</th></tr></thead><tbody><tr><td><code>speed</code></td><td>kinematics</td><td><code>v=d/t</code></td><td><code>d:distance,t:time</code></td><td>m/s</td><td>Average scalar rate of distance</td></tr>
+<tr><td><code>average_speed</code></td><td>kinematics</td><td><code>total_distance/total_time</code></td><td><code>distance,time</code></td><td>m/s</td><td>Scalar average</td></tr>
+<tr><td><code>average_velocity</code></td><td>kinematics</td><td><code>delta_r/delta_t</code></td><td><code>displacement,time</code></td><td>m/s</td><td>Vector average velocity</td></tr>
+<tr><td><code>density</code></td><td>properties</td><td><code>rho=m/V</code></td><td><code>m:mass,V:volume</code></td><td>kg/m^3</td><td>Mass per unit volume</td></tr>
+<tr><td><code>pressure</code></td><td>fluids</td><td><code>P=F/A</code></td><td><code>F:normal force,A:area</code></td><td>Pa</td><td>Normal force per area</td></tr>
+<tr><td><code>work</code></td><td>mechanics</td><td><code>W=F*s*cos(theta)</code></td><td><code>F,s,theta</code></td><td>J</td><td>Work by constant force</td></tr>
+<tr><td><code>power</code></td><td>mechanics</td><td><code>P=W/t</code></td><td><code>W,t</code></td><td>W</td><td>Work rate</td></tr>
+<tr><td><code>efficiency</code></td><td>energy</td><td><code>100*useful/input</code></td><td><code>useful,input</code></td><td>percent</td><td>Energy or power efficiency</td></tr>
+<tr><td><code>momentum</code></td><td>mechanics</td><td><code>p=m*v</code></td><td><code>m,v</code></td><td>kg m/s</td><td>Linear momentum</td></tr>
+<tr><td><code>impulse</code></td><td>mechanics</td><td><code>J=F*delta_t=delta_p</code></td><td><code>F,delta_t</code></td><td>N s</td><td>Momentum transfer</td></tr>
+<tr><td><code>force</code></td><td>mechanics</td><td><code>F=m*a</code></td><td><code>m,a</code></td><td>N</td><td>Newton's second law</td></tr>
+<tr><td><code>acceleration</code></td><td>kinematics</td><td><code>a=delta_v/delta_t</code></td><td><code>delta_v,delta_t</code></td><td>m/s^2</td><td>Velocity change rate</td></tr>
+<tr><td><code>pythagorean</code></td><td>mathematics</td><td><code>c^2=a^2+b^2</code></td><td><code>a,b,c</code></td><td>same length unit</td><td>Right triangle relation</td></tr>
+<tr><td><code>sine</code></td><td>mathematics</td><td><code>sin(theta)=opposite/hypotenuse</code></td><td><code>theta</code></td><td>dimensionless</td><td>Trigonometric ratio</td></tr>
+<tr><td><code>cosine</code></td><td>mathematics</td><td><code>cos(theta)=adjacent/hypotenuse</code></td><td><code>theta</code></td><td>dimensionless</td><td>Trigonometric ratio</td></tr>
+<tr><td><code>tangent</code></td><td>mathematics</td><td><code>tan(theta)=opposite/adjacent</code></td><td><code>theta</code></td><td>dimensionless</td><td>Trigonometric ratio</td></tr>
+<tr><td><code>circle_area</code></td><td>geometry</td><td><code>A=pi*r^2</code></td><td><code>r</code></td><td>m^2</td><td>Area of circle</td></tr>
+<tr><td><code>circle_circumference</code></td><td>geometry</td><td><code>C=2*pi*r</code></td><td><code>r</code></td><td>m</td><td>Circle perimeter</td></tr>
+<tr><td><code>sphere_volume</code></td><td>geometry</td><td><code>V=4*pi*r^3/3</code></td><td><code>r</code></td><td>m^3</td><td>Sphere volume</td></tr>
+<tr><td><code>sphere_area</code></td><td>geometry</td><td><code>A=4*pi*r^2</code></td><td><code>r</code></td><td>m^2</td><td>Sphere surface area</td></tr>
+<tr><td><code>gradient</code></td><td>mathematics</td><td><code>(y2-y1)/(x2-x1)</code></td><td><code>x1,y1,x2,y2</code></td><td>dependent</td><td>Slope</td></tr>
+<tr><td><code>kinematics_v</code></td><td>kinematics</td><td><code>v=u+a*t</code></td><td><code>u,a,t</code></td><td>m/s</td><td>Constant acceleration</td></tr>
+<tr><td><code>kinematics_s</code></td><td>kinematics</td><td><code>s=u*t+0.5*a*t^2</code></td><td><code>u,t,a</code></td><td>m</td><td>Constant acceleration</td></tr>
+<tr><td><code>kinematics_v2</code></td><td>kinematics</td><td><code>v^2=u^2+2*a*s</code></td><td><code>u,a,s</code></td><td>m^2/s^2</td><td>Constant acceleration</td></tr>
+<tr><td><code>projectile_range</code></td><td>projectile</td><td><code>R=u^2*sin(2theta)/g</code></td><td><code>u,theta,g</code></td><td>m</td><td>Same launch and landing height; no drag</td></tr>
+<tr><td><code>projectile_height</code></td><td>projectile</td><td><code>H=u^2*sin(theta)^2/(2g)</code></td><td><code>u,theta,g</code></td><td>m</td><td>Maximum height</td></tr>
+<tr><td><code>projectile_time</code></td><td>projectile</td><td><code>T=2u*sin(theta)/g</code></td><td><code>u,theta,g</code></td><td>s</td><td>Same launch and landing height</td></tr>
+<tr><td><code>newton_gravity</code></td><td>gravitation</td><td><code>F=G*m1*m2/r^2</code></td><td><code>m1,m2,r</code></td><td>N</td><td>Point masses or spherical bodies</td></tr>
+<tr><td><code>friction</code></td><td>mechanics</td><td><code>f=mu*N</code></td><td><code>mu,N</code></td><td>N</td><td>Kinetic or limiting friction model</td></tr>
+<tr><td><code>hooke</code></td><td>mechanics</td><td><code>F=-k*x</code></td><td><code>k,x</code></td><td>N</td><td>Linear elastic spring</td></tr>
+<tr><td><code>centripetal</code></td><td>circular_motion</td><td><code>F=m*v^2/r</code></td><td><code>m,v,r</code></td><td>N</td><td>Centripetal force magnitude</td></tr>
+<tr><td><code>angular_velocity</code></td><td>rotation</td><td><code>omega=delta_theta/delta_t</code></td><td><code>delta_theta,delta_t</code></td><td>rad/s</td><td>Angular rate</td></tr>
+<tr><td><code>angular_acceleration</code></td><td>rotation</td><td><code>alpha=delta_omega/delta_t</code></td><td><code>delta_omega,delta_t</code></td><td>rad/s^2</td><td>Angular acceleration</td></tr>
+<tr><td><code>torque</code></td><td>rotation</td><td><code>tau=r*F*sin(theta)</code></td><td><code>r,F,theta</code></td><td>N m</td><td>Moment of force</td></tr>
+<tr><td><code>moment_of_inertia</code></td><td>rotation</td><td><code>I=sum(m_i*r_i^2)</code></td><td><code>m_i,r_i</code></td><td>kg m^2</td><td>Mass distribution property</td></tr>
+<tr><td><code>rotational_law</code></td><td>rotation</td><td><code>tau=I*alpha</code></td><td><code>I,alpha</code></td><td>N m</td><td>Fixed-axis rigid body</td></tr>
+<tr><td><code>angular_momentum</code></td><td>rotation</td><td><code>L=I*omega</code></td><td><code>I,omega</code></td><td>kg m^2/s</td><td>Fixed-axis rotation</td></tr>
+<tr><td><code>rotational_energy</code></td><td>rotation</td><td><code>K=0.5*I*omega^2</code></td><td><code>I,omega</code></td><td>J</td><td>Rotational kinetic energy</td></tr>
+<tr><td><code>stress</code></td><td>elasticity</td><td><code>stress=F/A</code></td><td><code>F,A</code></td><td>Pa</td><td>Force per cross-sectional area</td></tr>
+<tr><td><code>strain</code></td><td>elasticity</td><td><code>strain=delta_L/L</code></td><td><code>delta_L,L</code></td><td>dimensionless</td><td>Relative extension</td></tr>
+<tr><td><code>young_modulus</code></td><td>elasticity</td><td><code>Y=stress/strain</code></td><td><code>stress,strain</code></td><td>Pa</td><td>Linear elastic material property</td></tr>
+<tr><td><code>bulk_modulus</code></td><td>elasticity</td><td><code>B=-delta_P/(delta_V/V)</code></td><td><code>delta_P,delta_V,V</code></td><td>Pa</td><td>Resistance to volume compression</td></tr>
+<tr><td><code>escape_speed</code></td><td>gravitation</td><td><code>sqrt(2*G*M/r)</code></td><td><code>M,r</code></td><td>m/s</td><td>Escape from point-mass field</td></tr>
+<tr><td><code>orbital_speed</code></td><td>gravitation</td><td><code>sqrt(G*M/r)</code></td><td><code>M,r</code></td><td>m/s</td><td>Circular orbit</td></tr>
+<tr><td><code>orbital_period</code></td><td>gravitation</td><td><code>2*pi*sqrt(r^3/(G*M))</code></td><td><code>r,M</code></td><td>s</td><td>Circular orbit</td></tr>
+<tr><td><code>shm</code></td><td>oscillations</td><td><code>x=A*cos(omega*t+phi)</code></td><td><code>A,omega,t,phi</code></td><td>m</td><td>Simple harmonic displacement</td></tr>
+<tr><td><code>shm_acceleration</code></td><td>oscillations</td><td><code>a=-omega^2*x</code></td><td><code>omega,x</code></td><td>m/s^2</td><td>Restoring acceleration</td></tr>
+<tr><td><code>spring_period</code></td><td>oscillations</td><td><code>2*pi*sqrt(m/k)</code></td><td><code>m,k</code></td><td>s</td><td>Ideal mass-spring oscillator</td></tr>
+<tr><td><code>pendulum_period</code></td><td>oscillations</td><td><code>2*pi*sqrt(L/g)</code></td><td><code>L,g</code></td><td>s</td><td>Small-angle simple pendulum</td></tr>
+<tr><td><code>fluid_pressure</code></td><td>fluids</td><td><code>P=rho*g*h</code></td><td><code>rho,g,h</code></td><td>Pa</td><td>Gauge pressure at depth</td></tr>
+<tr><td><code>pascal</code></td><td>fluids</td><td><code>F1/A1=F2/A2</code></td><td><code>F1,A1,A2</code></td><td>N</td><td>Ideal hydraulic system</td></tr>
+<tr><td><code>buoyancy</code></td><td>fluids</td><td><code>Fb=rho*g*V_displaced</code></td><td><code>rho,g,V</code></td><td>N</td><td>Archimedes principle</td></tr>
+<tr><td><code>continuity</code></td><td>fluids</td><td><code>A1*v1=A2*v2</code></td><td><code>A1,v1,A2</code></td><td>m^3/s</td><td>Steady incompressible flow</td></tr>
+<tr><td><code>bernoulli</code></td><td>fluids</td><td><code>P+0.5*rho*v^2+rho*g*h=constant</code></td><td><code>P,rho,v,g,h</code></td><td>Pa</td><td>Steady inviscid flow along streamline</td></tr>
+<tr><td><code>reynolds</code></td><td>fluids</td><td><code>Re=rho*v*D/mu</code></td><td><code>rho,v,D,mu</code></td><td>dimensionless</td><td>Flow regime indicator</td></tr>
+<tr><td><code>poiseuille</code></td><td>fluids</td><td><code>Q=pi*r^4*delta_P/(8*mu*L)</code></td><td><code>r,delta_P,mu,L</code></td><td>m^3/s</td><td>Laminar flow in circular tube</td></tr>
+<tr><td><code>stokes_drag</code></td><td>fluids</td><td><code>F=6*pi*mu*r*v</code></td><td><code>mu,r,v</code></td><td>N</td><td>Low-Reynolds-number sphere drag</td></tr>
+<tr><td><code>surface_tension</code></td><td>fluids</td><td><code>gamma=F/L</code></td><td><code>F,L</code></td><td>N/m</td><td>Force per length</td></tr>
+<tr><td><code>liquid_drop_pressure</code></td><td>fluids</td><td><code>delta_P=2*gamma/r</code></td><td><code>gamma,r</code></td><td>Pa</td><td>Single liquid interface</td></tr>
+<tr><td><code>soap_bubble_pressure</code></td><td>fluids</td><td><code>delta_P=4*gamma/r</code></td><td><code>gamma,r</code></td><td>Pa</td><td>Two interfaces</td></tr>
+<tr><td><code>linear_expansion</code></td><td>thermal</td><td><code>delta_L=alpha*L0*delta_T</code></td><td><code>alpha,L0,delta_T</code></td><td>m</td><td>Small temperature change</td></tr>
+<tr><td><code>area_expansion</code></td><td>thermal</td><td><code>delta_A=beta*A0*delta_T</code></td><td><code>beta,A0,delta_T</code></td><td>m^2</td><td>Small temperature change</td></tr>
+<tr><td><code>volume_expansion</code></td><td>thermal</td><td><code>delta_V=gamma*V0*delta_T</code></td><td><code>gamma,V0,delta_T</code></td><td>m^3</td><td>Small temperature change</td></tr>
+<tr><td><code>specific_heat</code></td><td>thermal</td><td><code>Q=m*c*delta_T</code></td><td><code>m,c,delta_T</code></td><td>J</td><td>Sensible heat</td></tr>
+<tr><td><code>latent_heat</code></td><td>thermal</td><td><code>Q=m*L</code></td><td><code>m,L</code></td><td>J</td><td>Phase change</td></tr>
+<tr><td><code>conduction</code></td><td>thermal</td><td><code>Q/t=k*A*delta_T/L</code></td><td><code>k,A,delta_T,L</code></td><td>W</td><td>Steady one-dimensional conduction</td></tr>
+<tr><td><code>ideal_gas</code></td><td>thermodynamics</td><td><code>P*V=n*R*T</code></td><td><code>P,V,n,T</code></td><td>J</td><td>Ideal gas equation of state</td></tr>
+<tr><td><code>molecular_gas</code></td><td>thermodynamics</td><td><code>P*V=N*k_B*T</code></td><td><code>P,V,N,T</code></td><td>J</td><td>Molecular ideal gas</td></tr>
+<tr><td><code>rms_speed</code></td><td>kinetic_theory</td><td><code>sqrt(3*R*T/M)</code></td><td><code>R,T,M</code></td><td>m/s</td><td>Ideal gas molecules</td></tr>
+<tr><td><code>first_law</code></td><td>thermodynamics</td><td><code>delta_U=Q-W</code></td><td><code>Q,W</code></td><td>J</td><td>W is work done by system</td></tr>
+<tr><td><code>adiabatic</code></td><td>thermodynamics</td><td><code>P*V^gamma=constant</code></td><td><code>P,V,gamma</code></td><td>varies</td><td>Reversible ideal-gas adiabatic process</td></tr>
+<tr><td><code>carnot</code></td><td>thermodynamics</td><td><code>eta=1-Tcold/Thot</code></td><td><code>Tcold,Thot</code></td><td>dimensionless</td><td>Reversible heat engine</td></tr>
+<tr><td><code>entropy</code></td><td>thermodynamics</td><td><code>delta_S=integral(delta_Q_rev/T)</code></td><td><code>heat,T</code></td><td>J/K</td><td>Reversible heat transfer</td></tr>
+<tr><td><code>boltzmann_entropy</code></td><td>statistical_mechanics</td><td><code>S=k_B*ln(Omega)</code></td><td><code>Omega</code></td><td>J/K</td><td>Microstate multiplicity</td></tr>
+<tr><td><code>wave_speed</code></td><td>waves</td><td><code>v=f*lambda</code></td><td><code>f,lambda</code></td><td>m/s</td><td>Periodic wave</td></tr>
+<tr><td><code>wave_number</code></td><td>waves</td><td><code>k=2*pi/lambda</code></td><td><code>lambda</code></td><td>rad/m</td><td>Spatial angular frequency</td></tr>
+<tr><td><code>sound_level</code></td><td>acoustics</td><td><code>beta=10*log10(I/I0)</code></td><td><code>I,I0</code></td><td>dB</td><td>Sound intensity level</td></tr>
+<tr><td><code>doppler</code></td><td>acoustics</td><td><code>f'=f*(c+vo)/(c-vs)</code></td><td><code>f,c,vo,vs</code></td><td>Hz</td><td>Observer/source sign convention must be selected</td></tr>
+<tr><td><code>beat_frequency</code></td><td>acoustics</td><td><code>abs(f1-f2)</code></td><td><code>f1,f2</code></td><td>Hz</td><td>Two nearby frequencies</td></tr>
+<tr><td><code>string_harmonic</code></td><td>waves</td><td><code>f_n=n*v/(2L)</code></td><td><code>n,v,L</code></td><td>Hz</td><td>String fixed at both ends</td></tr>
+<tr><td><code>closed_pipe_harmonic</code></td><td>acoustics</td><td><code>f_n=(2n-1)*v/(4L)</code></td><td><code>n,v,L</code></td><td>Hz</td><td>Pipe closed at one end</td></tr>
+<tr><td><code>refractive_index</code></td><td>optics</td><td><code>n=c/v</code></td><td><code>c,v</code></td><td>dimensionless</td><td>Phase refractive index</td></tr>
+<tr><td><code>snell</code></td><td>optics</td><td><code>n1*sin(theta1)=n2*sin(theta2)</code></td><td><code>n1,theta1,n2</code></td><td>dimensionless</td><td>Angles measured from normal</td></tr>
+<tr><td><code>critical_angle</code></td><td>optics</td><td><code>sin(C)=n2/n1</code></td><td><code>n1,n2</code></td><td>rad</td><td>n1 greater than n2</td></tr>
+<tr><td><code>lens_maker</code></td><td>optics</td><td><code>1/f=(n-1)*(1/R1-1/R2)</code></td><td><code>n,R1,R2</code></td><td>1/m</td><td>Thin lens in air</td></tr>
+<tr><td><code>young_slit</code></td><td>optics</td><td><code>delta_y=lambda*D/d</code></td><td><code>lambda,D,d</code></td><td>m</td><td>Small-angle double slit</td></tr>
+<tr><td><code>diffraction_grating</code></td><td>optics</td><td><code>d*sin(theta)=m*lambda</code></td><td><code>d,theta,m</code></td><td>m</td><td>Principal maxima</td></tr>
+<tr><td><code>rayleigh</code></td><td>optics</td><td><code>theta_min=1.22*lambda/D</code></td><td><code>lambda,D</code></td><td>rad</td><td>Circular aperture</td></tr>
+<tr><td><code>malus</code></td><td>optics</td><td><code>I=I0*cos(theta)^2</code></td><td><code>I0,theta</code></td><td>W/m^2</td><td>Ideal linear polarizers</td></tr>
+<tr><td><code>coulomb</code></td><td>electrostatics</td><td><code>F=k*abs(q1*q2)/r^2</code></td><td><code>q1,q2,r</code></td><td>N</td><td>Point charges</td></tr>
+<tr><td><code>electric_field</code></td><td>electrostatics</td><td><code>E=F/q</code></td><td><code>F,q</code></td><td>N/C</td><td>Force per positive test charge</td></tr>
+<tr><td><code>point_field</code></td><td>electrostatics</td><td><code>E=k*abs(Q)/r^2</code></td><td><code>Q,r</code></td><td>N/C</td><td>Point charge field magnitude</td></tr>
+<tr><td><code>electric_potential</code></td><td>electrostatics</td><td><code>V=U/q</code></td><td><code>U,q</code></td><td>V</td><td>Potential energy per charge</td></tr>
+<tr><td><code>point_potential</code></td><td>electrostatics</td><td><code>V=k*Q/r</code></td><td><code>Q,r</code></td><td>V</td><td>Point charge potential</td></tr>
+<tr><td><code>electric_flux</code></td><td>electrostatics</td><td><code>Phi=E*A*cos(theta)</code></td><td><code>E,A,theta</code></td><td>N m^2/C</td><td>Uniform field flat surface</td></tr>
+<tr><td><code>ohm</code></td><td>circuits</td><td><code>V=I*R</code></td><td><code>I,R</code></td><td>V</td><td>Ohmic conductor</td></tr>
+<tr><td><code>resistance</code></td><td>circuits</td><td><code>R=rho*L/A</code></td><td><code>rho,L,A</code></td><td>ohm</td><td>Uniform conductor</td></tr>
+<tr><td><code>electric_power</code></td><td>circuits</td><td><code>P=V*I</code></td><td><code>V,I</code></td><td>W</td><td>Electrical power</td></tr>
+<tr><td><code>capacitor</code></td><td>circuits</td><td><code>C=Q/V</code></td><td><code>Q,V</code></td><td>F</td><td>Capacitance</td></tr>
+<tr><td><code>parallel_plate_capacitor</code></td><td>circuits</td><td><code>C=epsilon0*A/d</code></td><td><code>A,d</code></td><td>F</td><td>Vacuum parallel plates</td></tr>
+<tr><td><code>capacitor_energy</code></td><td>circuits</td><td><code>U=0.5*C*V^2</code></td><td><code>C,V</code></td><td>J</td><td>Stored electric energy</td></tr>
+<tr><td><code>rc_time</code></td><td>circuits</td><td><code>tau=R*C</code></td><td><code>R,C</code></td><td>s</td><td>RC time constant</td></tr>
+<tr><td><code>magnetic_charge_force</code></td><td>magnetism</td><td><code>F=q*v*B*sin(theta)</code></td><td><code>q,v,B,theta</code></td><td>N</td><td>Magnetic part of Lorentz force</td></tr>
+<tr><td><code>magnetic_wire_force</code></td><td>magnetism</td><td><code>F=B*I*L*sin(theta)</code></td><td><code>B,I,L,theta</code></td><td>N</td><td>Straight current-carrying wire</td></tr>
+<tr><td><code>wire_field</code></td><td>magnetism</td><td><code>B=mu0*I/(2*pi*r)</code></td><td><code>I,r</code></td><td>T</td><td>Long straight wire</td></tr>
+<tr><td><code>solenoid_field</code></td><td>magnetism</td><td><code>B=mu0*n*I</code></td><td><code>n,I</code></td><td>T</td><td>Long ideal solenoid</td></tr>
+<tr><td><code>magnetic_flux</code></td><td>magnetism</td><td><code>Phi=B*A*cos(theta)</code></td><td><code>B,A,theta</code></td><td>Wb</td><td>Uniform field</td></tr>
+<tr><td><code>motional_emf</code></td><td>induction</td><td><code>emf=B*L*v</code></td><td><code>B,L,v</code></td><td>V</td><td>Perpendicular motion and field</td></tr>
+<tr><td><code>inductor_energy</code></td><td>induction</td><td><code>U=0.5*L*I^2</code></td><td><code>L,I</code></td><td>J</td><td>Stored magnetic energy</td></tr>
+<tr><td><code>rl_time</code></td><td>induction</td><td><code>tau=L/R</code></td><td><code>L,R</code></td><td>s</td><td>RL time constant</td></tr>
+<tr><td><code>transformer</code></td><td>induction</td><td><code>Vs/Vp=Ns/Np</code></td><td><code>Vs,Vp,Ns,Np</code></td><td>dimensionless</td><td>Ideal transformer</td></tr>
+<tr><td><code>ac_rms</code></td><td>ac</td><td><code>Vrms=Vmax/sqrt(2)</code></td><td><code>Vmax</code></td><td>V</td><td>Sinusoidal AC</td></tr>
+<tr><td><code>inductive_reactance</code></td><td>ac</td><td><code>XL=omega*L</code></td><td><code>omega,L</code></td><td>ohm</td><td>Inductor reactance</td></tr>
+<tr><td><code>capacitive_reactance</code></td><td>ac</td><td><code>XC=1/(omega*C)</code></td><td><code>omega,C</code></td><td>ohm</td><td>Capacitor reactance</td></tr>
+<tr><td><code>resonance</code></td><td>ac</td><td><code>f0=1/(2*pi*sqrt(L*C))</code></td><td><code>L,C</code></td><td>Hz</td><td>Ideal LC resonance</td></tr>
+<tr><td><code>em_wave_speed</code></td><td>electromagnetism</td><td><code>c=1/sqrt(mu0*epsilon0)</code></td><td><code>mu0,epsilon0</code></td><td>m/s</td><td>Vacuum electromagnetic wave</td></tr>
+<tr><td><code>radiation_pressure_absorb</code></td><td>electromagnetism</td><td><code>p=I/c</code></td><td><code>I</code></td><td>Pa</td><td>Perfect absorption</td></tr>
+<tr><td><code>radiation_pressure_reflect</code></td><td>electromagnetism</td><td><code>p=2I/c</code></td><td><code>I</code></td><td>Pa</td><td>Perfect reflection</td></tr>
+<tr><td><code>lorentz_factor</code></td><td>relativity</td><td><code>gamma=1/sqrt(1-v^2/c^2)</code></td><td><code>v,c</code></td><td>dimensionless</td><td>Special relativity</td></tr>
+<tr><td><code>time_dilation</code></td><td>relativity</td><td><code>dt=gamma*dt0</code></td><td><code>dt0,v</code></td><td>s</td><td>Proper time interval</td></tr>
+<tr><td><code>length_contraction</code></td><td>relativity</td><td><code>L=L0/gamma</code></td><td><code>L0,v</code></td><td>m</td><td>Length parallel to motion</td></tr>
+<tr><td><code>relativistic_momentum</code></td><td>relativity</td><td><code>p=gamma*m*v</code></td><td><code>m,v</code></td><td>kg m/s</td><td>Special relativity</td></tr>
+<tr><td><code>mass_energy</code></td><td>relativity</td><td><code>E=m*c^2</code></td><td><code>m</code></td><td>J</td><td>Rest energy</td></tr>
+<tr><td><code>photon_energy</code></td><td>quantum</td><td><code>E=h*f</code></td><td><code>h,f</code></td><td>J</td><td>Photon energy</td></tr>
+<tr><td><code>photon_momentum</code></td><td>quantum</td><td><code>p=h/lambda</code></td><td><code>h,lambda</code></td><td>kg m/s</td><td>Photon momentum</td></tr>
+<tr><td><code>de_broglie</code></td><td>quantum</td><td><code>lambda=h/p</code></td><td><code>h,p</code></td><td>m</td><td>Matter wavelength</td></tr>
+<tr><td><code>compton_shift</code></td><td>quantum</td><td><code>delta_lambda=h/(m_e*c)*(1-cos(theta))</code></td><td><code>theta</code></td><td>m</td><td>Compton scattering</td></tr>
+<tr><td><code>uncertainty</code></td><td>quantum</td><td><code>delta_x*delta_p&gt;=hbar/2</code></td><td><code>delta_x,delta_p</code></td><td>J s</td><td>Heisenberg uncertainty</td></tr>
+<tr><td><code>quantum_oscillator</code></td><td>quantum</td><td><code>E_n=(n+1/2)*hbar*omega</code></td><td><code>n,omega</code></td><td>J</td><td>Quantum harmonic oscillator</td></tr>
+<tr><td><code>tunneling_approx</code></td><td>quantum</td><td><code>T=exp(-2*kappa*a)</code></td><td><code>kappa,a</code></td><td>dimensionless</td><td>High and wide rectangular barrier approximation</td></tr>
+<tr><td><code>bohr_radius</code></td><td>atomic</td><td><code>a0=5.29177210903e-11</code></td><td><code>constant</code></td><td>m</td><td>Hydrogen Bohr radius</td></tr>
+<tr><td><code>bohr_orbit</code></td><td>atomic</td><td><code>r_n=n^2*a0/Z</code></td><td><code>n,Z</code></td><td>m</td><td>Hydrogen-like Bohr model</td></tr>
+<tr><td><code>bohr_energy</code></td><td>atomic</td><td><code>E_n=-13.6*Z^2/n^2</code></td><td><code>Z,n</code></td><td>eV</td><td>Hydrogen-like atom</td></tr>
+<tr><td><code>rydberg</code></td><td>atomic</td><td><code>1/lambda=R*Z^2*(1/n1^2-1/n2^2)</code></td><td><code>R,Z,n1,n2</code></td><td>1/m</td><td>Hydrogen-like spectral transition</td></tr>
+<tr><td><code>radioactive_decay</code></td><td>nuclear</td><td><code>N=N0*exp(-lambda*t)</code></td><td><code>N0,lambda,t</code></td><td>count</td><td>Exponential decay</td></tr>
+<tr><td><code>activity</code></td><td>nuclear</td><td><code>A=lambda*N</code></td><td><code>lambda,N</code></td><td>Bq</td><td>Decay activity</td></tr>
+<tr><td><code>half_life</code></td><td>nuclear</td><td><code>T_half=ln(2)/lambda</code></td><td><code>lambda</code></td><td>s</td><td>Radioactive half-life</td></tr>
+<tr><td><code>mean_lifetime</code></td><td>nuclear</td><td><code>tau=1/lambda</code></td><td><code>lambda</code></td><td>s</td><td>Mean lifetime</td></tr>
+<tr><td><code>nuclear_q</code></td><td>nuclear</td><td><code>Q=(m_initial-m_final)*c^2</code></td><td><code>m_initial,m_final</code></td><td>J</td><td>Reaction energy</td></tr>
+<tr><td><code>stefan_boltzmann</code></td><td>thermal_radiation</td><td><code>P=epsilon*sigma*A*T^4</code></td><td><code>epsilon,A,T</code></td><td>W</td><td>Thermal radiation</td></tr>
+<tr><td><code>wien</code></td><td>thermal_radiation</td><td><code>lambda_max*T=b</code></td><td><code>b,T</code></td><td>m K</td><td>Blackbody peak wavelength</td></tr>
+<tr><td><code>hubble</code></td><td>cosmology</td><td><code>v=H0*d</code></td><td><code>H0,d</code></td><td>m/s</td><td>Low-redshift Hubble law</td></tr>
+<tr><td><code>schwarzschild</code></td><td>relativity</td><td><code>rs=2*G*M/c^2</code></td><td><code>M</code></td><td>m</td><td>Schwarzschild radius</td></tr>
+<tr><td><code>hall_coefficient</code></td><td>solid_state</td><td><code>RH=1/(n*q)</code></td><td><code>n,q</code></td><td>m^3/C</td><td>Single-carrier model</td></tr>
+<tr><td><code>drift_velocity</code></td><td>solid_state</td><td><code>vd=I/(n*q*A)</code></td><td><code>I,n,q,A</code></td><td>m/s</td><td>Drude carrier drift speed</td></tr>
+<tr><td><code>diode</code></td><td>semiconductor</td><td><code>I=Is*(exp(q*V/(n*kB*T))-1)</code></td><td><code>Is,V,n,T</code></td><td>A</td><td>Ideal Shockley diode equation</td></tr>
+<tr><td><code>mosfet_saturation</code></td><td>semiconductor</td><td><code>Id=0.5*mu*Cox*(W/L)*(Vgs-Vt)^2</code></td><td><code>mu,Cox,W,L,Vgs,Vt</code></td><td>A</td><td>Ideal long-channel saturation model</td></tr>
+<tr><td><code>forward_difference</code></td><td>numerical</td><td><code>f'(x)=(f(x+h)-f(x))/h</code></td><td><code>f(x),f(x+h),h</code></td><td>function unit/x</td><td>First-order finite difference</td></tr>
+<tr><td><code>central_difference</code></td><td>numerical</td><td><code>f'(x)=(f(x+h)-f(x-h))/(2h)</code></td><td><code>f(x+h),f(x-h),h</code></td><td>function unit/x</td><td>Second-order central difference</td></tr>
+<tr><td><code>second_difference</code></td><td>numerical</td><td><code>f''(x)=(f(x+h)-2f(x)+f(x-h))/h^2</code></td><td><code>f(x+h),f(x),f(x-h),h</code></td><td>function unit/x^2</td><td>Second derivative approximation</td></tr>
+<tr><td><code>euler</code></td><td>numerical</td><td><code>y_next=y+h*f(x,y)</code></td><td><code>y,h,f</code></td><td>dependent unit</td><td>Forward Euler ODE step</td></tr>
+<tr><td><code>runge_kutta4</code></td><td>numerical</td><td><code>y_next=y+h*(k1+2k2+2k3+k4)/6</code></td><td><code>y,h,k1,k2,k3,k4</code></td><td>dependent unit</td><td>Fourth-order Runge-Kutta step</td></tr>
+<tr><td><code>mean</code></td><td>statistics</td><td><code>mean=sum(x)/n</code></td><td><code>x[]</code></td><td>input unit</td><td>Arithmetic mean</td></tr>
+<tr><td><code>sample_variance</code></td><td>statistics</td><td><code>s2=sum((x-mean)^2)/(n-1)</code></td><td><code>x[],mean,n</code></td><td>unit squared</td><td>Unbiased sample variance</td></tr>
+<tr><td><code>standard_error</code></td><td>statistics</td><td><code>SE=s/sqrt(n)</code></td><td><code>s,n</code></td><td>input unit</td><td>Standard error of mean</td></tr>
+<tr><td><code>maxwell_gauss_electric</code></td><td>electromagnetism</td><td><code>div(E)=rho/epsilon0</code></td><td><code>E,rho</code></td><td>SI differential form</td><td>Electric Gauss law</td></tr>
+<tr><td><code>maxwell_gauss_magnetic</code></td><td>electromagnetism</td><td><code>div(B)=0</code></td><td><code>B</code></td><td>SI differential form</td><td>No magnetic monopoles in classical Maxwell theory</td></tr>
+<tr><td><code>maxwell_faraday</code></td><td>electromagnetism</td><td><code>curl(E)=-partial(B)/partial(t)</code></td><td><code>E,B,t</code></td><td>SI differential form</td><td>Faraday induction law</td></tr>
+<tr><td><code>maxwell_ampere</code></td><td>electromagnetism</td><td><code>curl(B)=mu0*J+mu0*epsilon0*partial(E)/partial(t)</code></td><td><code>B,J,E,t</code></td><td>SI differential form</td><td>Ampere-Maxwell law</td></tr>
+<tr><td><code>lorentz_force_law</code></td><td>electromagnetism</td><td><code>F=q*(E+v cross B)</code></td><td><code>q,E,v,B</code></td><td>N</td><td>Electric and magnetic force on charge</td></tr>
+<tr><td><code>poynting_vector</code></td><td>electromagnetism</td><td><code>S=(E cross B)/mu0</code></td><td><code>E,B</code></td><td>W/m^2</td><td>Electromagnetic energy flux vector</td></tr>
+<tr><td><code>schrodinger_time_dependent</code></td><td>quantum</td><td><code>i*hbar*partial(Psi)/partial(t)=Hhat*Psi</code></td><td><code>Psi,t,Hamiltonian</code></td><td>wavefunction equation</td><td>Time-dependent Schrödinger equation; operator equation</td></tr>
+<tr><td><code>schrodinger_time_independent</code></td><td>quantum</td><td><code>-(hbar^2/(2m))*laplacian(psi)+V*psi=E*psi</code></td><td><code>m,psi,V,E</code></td><td>wavefunction equation</td><td>Stationary Schrödinger equation</td></tr>
+<tr><td><code>quantum_probability_density</code></td><td>quantum</td><td><code>P(x)=abs(psi(x))^2</code></td><td><code>psi</code></td><td>probability per coordinate measure</td><td>Born rule</td></tr>
+<tr><td><code>quantum_normalization</code></td><td>quantum</td><td><code>integral(abs(psi)^2 d_tau)=1</code></td><td><code>psi</code></td><td>dimensionless</td><td>Normalized wavefunction</td></tr>
+<tr><td><code>quantum_position_operator</code></td><td>quantum</td><td><code>xhat=x</code></td><td><code>x</code></td><td>operator</td><td>Position operator</td></tr>
+<tr><td><code>quantum_momentum_operator</code></td><td>quantum</td><td><code>phat=-i*hbar*nabla</code></td><td><code>nabla</code></td><td>momentum operator</td><td>Position representation</td></tr>
+<tr><td><code>quantum_energy_operator</code></td><td>quantum</td><td><code>Ehat=i*hbar*partial/partial(t)</code></td><td><code>t</code></td><td>energy operator</td><td>Time representation</td></tr>
+<tr><td><code>quantum_hamiltonian</code></td><td>quantum</td><td><code>Hhat=phat^2/(2m)+V</code></td><td><code>p,m,V</code></td><td>energy operator</td><td>Nonrelativistic Hamiltonian</td></tr>
+<tr><td><code>quantum_expectation</code></td><td>quantum</td><td><code>&lt;A&gt;=integral(psi_star*Ahat*psi d_tau)</code></td><td><code>psi,Ahat</code></td><td>observable unit</td><td>Expectation value</td></tr>
+<tr><td><code>quantum_commutator</code></td><td>quantum</td><td><code>[A,B]=A*B-B*A</code></td><td><code>A,B</code></td><td>operator</td><td>Operator commutator</td></tr>
+<tr><td><code>dirac_equation</code></td><td>particle_physics</td><td><code>(i*hbar*gamma^mu*partial_mu-m*c)*psi=0</code></td><td><code>gamma,psi,m</code></td><td>spinor field equation</td><td>Relativistic spin-1/2 equation</td></tr>
+<tr><td><code>einstein_field_equation</code></td><td>general_relativity</td><td><code>G_munu+Lambda*g_munu=(8*pi*G/c^4)*T_munu</code></td><td><code>Gmunu,Lambda,gmunu,Tmunu</code></td><td>tensor equation</td><td>Einstein field equations</td></tr>
+<tr><td><code>schwarzschild_metric</code></td><td>general_relativity</td><td><code>ds^2=-(1-rs/r)c^2dt^2+(1-rs/r)^-1dr^2+r^2*dOmega^2</code></td><td><code>r,rs,t,angles</code></td><td>metric interval</td><td>Static spherical vacuum spacetime</td></tr>
+<tr><td><code>maxwell_boltzmann_distribution</code></td><td>statistical_mechanics</td><td><code>f(v)=4*pi*(m/(2*pi*kB*T))^(3/2)*v^2*exp(-m*v^2/(2*kB*T))</code></td><td><code>m,kB,T,v</code></td><td>probability density</td><td>Speed distribution of ideal classical gas</td></tr>
+<tr><td><code>partition_function</code></td><td>statistical_mechanics</td><td><code>Z=sum_i(exp(-E_i/(kB*T)))</code></td><td><code>Ei,kB,T</code></td><td>dimensionless</td><td>Canonical partition function</td></tr>
+<tr><td><code>boltzmann_probability</code></td><td>statistical_mechanics</td><td><code>P_i=exp(-E_i/(kB*T))/Z</code></td><td><code>Ei,kB,T,Z</code></td><td>dimensionless</td><td>Canonical state probability</td></tr>
+<tr><td><code>helmholtz_free_energy</code></td><td>thermodynamics</td><td><code>F=U-T*S</code></td><td><code>U,T,S</code></td><td>J</td><td>Helmholtz free energy</td></tr>
+<tr><td><code>gibbs_free_energy</code></td><td>thermodynamics</td><td><code>G=H-T*S</code></td><td><code>H,T,S</code></td><td>J</td><td>Gibbs free energy</td></tr>
+<tr><td><code>equipartition</code></td><td>statistical_mechanics</td><td><code>mean(E)=kB*T/2</code></td><td><code>kB,T</code></td><td>J per quadratic degree</td><td>Equipartition theorem</td></tr>
+<tr><td><code>planck_spectral_radiance</code></td><td>thermal_radiation</td><td><code>B_lambda=2*h*c^2/lambda^5/(exp(h*c/(lambda*kB*T))-1)</code></td><td><code>h,c,lambda,kB,T</code></td><td>W sr^-1 m^-3</td><td>Planck blackbody spectrum</td></tr>
+<tr><td><code>newton_cooling</code></td><td>thermal</td><td><code>dT/dt=-k*(T-T_environment)</code></td><td><code>k,T,T_environment</code></td><td>K/s</td><td>Lumped-body cooling model</td></tr>
+<tr><td><code>heat_equation</code></td><td>mathematical_physics</td><td><code>partial(T)/partial(t)=alpha*laplacian(T)</code></td><td><code>T,t,alpha</code></td><td>PDE</td><td>Diffusion of heat</td></tr>
+<tr><td><code>wave_equation</code></td><td>mathematical_physics</td><td><code>partial2(y)/partial(t)2=v^2*partial2(y)/partial(x)2</code></td><td><code>y,t,x,v</code></td><td>PDE</td><td>Classical wave equation</td></tr>
+<tr><td><code>laplace_equation</code></td><td>mathematical_physics</td><td><code>laplacian(phi)=0</code></td><td><code>phi</code></td><td>PDE</td><td>Source-free scalar potential</td></tr>
+<tr><td><code>poisson_equation</code></td><td>mathematical_physics</td><td><code>laplacian(phi)=-rho/epsilon0</code></td><td><code>phi,rho</code></td><td>PDE</td><td>Electrostatic potential equation</td></tr>
+<tr><td><code>first_order_ode</code></td><td>mathematical_physics</td><td><code>dy/dx+P*y=Q</code></td><td><code>y,P,Q</code></td><td>ODE</td><td>First-order linear differential equation</td></tr>
+<tr><td><code>exponential_growth</code></td><td>mathematical_physics</td><td><code>dy/dt=k*y</code></td><td><code>y,k</code></td><td>ODE</td><td>Exponential growth</td></tr>
+<tr><td><code>exponential_decay</code></td><td>mathematical_physics</td><td><code>dy/dt=-k*y</code></td><td><code>y,k</code></td><td>ODE</td><td>Exponential decay</td></tr>
+<tr><td><code>harmonic_oscillator_ode</code></td><td>mathematical_physics</td><td><code>m*d2x/dt2+k*x=0</code></td><td><code>m,k,x</code></td><td>ODE</td><td>Undamped harmonic oscillator</td></tr>
+<tr><td><code>trapezoidal_rule</code></td><td>numerical</td><td><code>I=h/2*(f0+2*sum(interior)+fn)</code></td><td><code>h,samples</code></td><td>function unit*x unit</td><td>Composite trapezoidal integration</td></tr>
+<tr><td><code>simpson_rule</code></td><td>numerical</td><td><code>I=h/3*(f0+4*f1+2*f2+...+fn)</code></td><td><code>h,samples</code></td><td>function unit*x unit</td><td>Composite Simpson integration; even number of subintervals</td></tr>
+<tr><td><code>linear_regression</code></td><td>experimental</td><td><code>y=m*x+c</code></td><td><code>m,c,x</code></td><td>dependent unit</td><td>Straight-line calibration model</td></tr>
+<tr><td><code>correlation_coefficient</code></td><td>experimental</td><td><code>r=cov(x,y)/(sigma_x*sigma_y)</code></td><td><code>cov,sigma_x,sigma_y</code></td><td>dimensionless</td><td>Pearson correlation coefficient</td></tr>
+<tr><td><code>kepler_third_law</code></td><td>astronomy</td><td><code>T^2=4*pi^2*r^3/(G*M)</code></td><td><code>T,r,M</code></td><td>s^2</td><td>Circular orbit around dominant mass</td></tr>
+<tr><td><code>hubble_law</code></td><td>cosmology</td><td><code>v=H0*d</code></td><td><code>H0,d</code></td><td>m/s</td><td>Low-redshift expansion relation</td></tr>
+<tr><td><code>fermi_dirac_distribution</code></td><td>solid_state</td><td><code>f(E)=1/(exp((E-mu)/(kB*T))+1)</code></td><td><code>E,mu,kB,T</code></td><td>dimensionless</td><td>Fermion occupation probability</td></tr>
+<tr><td><code>bragg_law</code></td><td>solid_state</td><td><code>2*d*sin(theta)=n*lambda</code></td><td><code>d,theta,n,lambda</code></td><td>m</td><td>Crystal diffraction condition</td></tr>
+<tr><td><code>hall_voltage</code></td><td>solid_state</td><td><code>VH=I*B/(n*q*t)</code></td><td><code>I,B,n,q,t</code></td><td>V</td><td>Single-carrier Hall geometry</td></tr>
+<tr><td><code>semiconductor_conductivity</code></td><td>solid_state</td><td><code>sigma=q*(n*mu_n+p*mu_p)</code></td><td><code>q,n,mu_n,p,mu_p</code></td><td>S/m</td><td>Electron and hole conductivity</td></tr>
+<tr><td><code>mosfet_square_law</code></td><td>semiconductor</td><td><code>ID=0.5*mu*Cox*(W/L)*(VGS-VT)^2</code></td><td><code>mu,Cox,W,L,VGS,VT</code></td><td>A</td><td>Ideal long-channel saturation approximation</td></tr>
+<tr><td><code>nuclear_conservation</code></td><td>nuclear</td><td><code>sum(A_initial)=sum(A_final); sum(Z_initial)=sum(Z_final)</code></td><td><code>mass_number,atomic_number</code></td><td>conserved integers</td><td>Nuclear reaction bookkeeping</td></tr>
+<tr><td><code>charge_conservation</code></td><td>particle_physics</td><td><code>sum(q_initial)=sum(q_final)</code></td><td><code>charges</code></td><td>C</td><td>Electric charge conservation</td></tr>
+<tr><td><code>baryon_conservation</code></td><td>particle_physics</td><td><code>B_initial=B_final</code></td><td><code>baryon_numbers</code></td><td>integer</td><td>Baryon number conservation</td></tr>
+<tr><td><code>lepton_conservation</code></td><td>particle_physics</td><td><code>L_initial=L_final</code></td><td><code>lepton_numbers</code></td><td>integer</td><td>Lepton number conservation</td></tr>
+<tr><td><code>kepler_law</code></td><td>gravitation</td><td><code>T^2 proportional to r^3</code></td><td><code>T,r</code></td><td>s^2/m^3</td><td>Kepler third law for fixed central mass</td></tr>
+<tr><td><code>radiation_pressure_reflection</code></td><td>electromagnetism</td><td><code>p=2*I/c</code></td><td><code>I</code></td><td>Pa</td><td>Perfect reflection</td></tr>
+<tr><td><code>radiation_pressure_absorption</code></td><td>electromagnetism</td><td><code>p=I/c</code></td><td><code>I</code></td><td>Pa</td><td>Perfect absorption</td></tr>
+<tr><td><code>weight</code></td><td>mechanics</td><td><code>W=m*g</code></td><td><code>m,g</code></td><td>N</td><td>Gravitational force near a planetary surface</td></tr>
+<tr><td><code>normal_force_horizontal</code></td><td>mechanics</td><td><code>N=m*g</code></td><td><code>m,g</code></td><td>N</td><td>Horizontal surface with no other vertical forces</td></tr>
+<tr><td><code>tension_hanging_mass</code></td><td>mechanics</td><td><code>T=m*g</code></td><td><code>m,g</code></td><td>N</td><td>Stationary ideal hanging mass</td></tr>
+<tr><td><code>friction_force</code></td><td>mechanics</td><td><code>f=mu*N</code></td><td><code>mu,N</code></td><td>N</td><td>Friction magnitude</td></tr>
+<tr><td><code>gravitational_field_strength</code></td><td>gravitation</td><td><code>g=G*M/r^2</code></td><td><code>G,M,r</code></td><td>m/s^2</td><td>Point-mass gravitational field</td></tr>
+<tr><td><code>gravitational_potential</code></td><td>gravitation</td><td><code>V=-G*M/r</code></td><td><code>G,M,r</code></td><td>J/kg</td><td>Potential relative to infinity</td></tr>
+<tr><td><code>gravitational_potential_energy</code></td><td>gravitation</td><td><code>U=-G*M*m/r</code></td><td><code>G,M,m,r</code></td><td>J</td><td>Two-body potential energy</td></tr>
+<tr><td><code>centripetal_acceleration</code></td><td>circular_motion</td><td><code>a=v^2/r</code></td><td><code>v,r</code></td><td>m/s^2</td><td>Radial acceleration</td></tr>
+<tr><td><code>centripetal_force</code></td><td>circular_motion</td><td><code>F=m*v^2/r</code></td><td><code>m,v,r</code></td><td>N</td><td>Radial force magnitude</td></tr>
+<tr><td><code>angular_frequency</code></td><td>oscillations</td><td><code>omega=2*pi*f</code></td><td><code>f</code></td><td>rad/s</td><td>Angular frequency</td></tr>
+<tr><td><code>elastic_potential_energy</code></td><td>mechanics</td><td><code>U=0.5*k*x^2</code></td><td><code>k,x</code></td><td>J</td><td>Ideal spring potential energy</td></tr>
+<tr><td><code>apparent_weight</code></td><td>fluids</td><td><code>W_app=m*g-F_b</code></td><td><code>m,g,Fb</code></td><td>N</td><td>Weight measured in fluid</td></tr>
+<tr><td><code>thermal_celsius_kelvin</code></td><td>thermal</td><td><code>T_K=T_C+273.15</code></td><td><code>T_C</code></td><td>K</td><td>Temperature conversion</td></tr>
+<tr><td><code>thermal_fahrenheit</code></td><td>thermal</td><td><code>T_F=9*T_C/5+32</code></td><td><code>T_C</code></td><td>degF</td><td>Temperature conversion</td></tr>
+<tr><td><code>gas_boyle</code></td><td>gas_laws</td><td><code>P1*V1=P2*V2</code></td><td><code>P1,V1,P2</code></td><td>Pa m^3</td><td>Constant temperature and amount</td></tr>
+<tr><td><code>gas_charles</code></td><td>gas_laws</td><td><code>V1/T1=V2/T2</code></td><td><code>V1,T1,T2</code></td><td>m^3/K</td><td>Constant pressure and amount</td></tr>
+<tr><td><code>gas_pressure_law</code></td><td>gas_laws</td><td><code>P1/T1=P2/T2</code></td><td><code>P1,T1,T2</code></td><td>Pa/K</td><td>Constant volume and amount</td></tr>
+<tr><td><code>combined_gas_law</code></td><td>gas_laws</td><td><code>P1*V1/T1=P2*V2/T2</code></td><td><code>P1,V1,T1,P2</code></td><td>Pa m^3/K</td><td>Fixed amount of ideal gas</td></tr>
+<tr><td><code>heat_capacity_constant_volume</code></td><td>thermodynamics</td><td><code>Cv=(partial U/partial T)_V</code></td><td><code>U,T,V</code></td><td>J/K</td><td>Constant-volume heat capacity</td></tr>
+<tr><td><code>heat_capacity_constant_pressure</code></td><td>thermodynamics</td><td><code>Cp=(partial H/partial T)_P</code></td><td><code>H,T,P</code></td><td>J/K</td><td>Constant-pressure heat capacity</td></tr>
+<tr><td><code>mayer_relation</code></td><td>thermodynamics</td><td><code>Cp-Cv=R</code></td><td><code>Cp,Cv,R</code></td><td>J/(mol K)</td><td>Molar ideal-gas heat capacities</td></tr>
+<tr><td><code>heat_engine_efficiency</code></td><td>thermodynamics</td><td><code>eta=W/QH</code></td><td><code>W,QH</code></td><td>dimensionless</td><td>Heat engine efficiency</td></tr>
+<tr><td><code>capacitor_series</code></td><td>circuits</td><td><code>1/Ceq=sum(1/Ci)</code></td><td><code>Ci[]</code></td><td>F</td><td>Capacitors in series</td></tr>
+<tr><td><code>capacitor_parallel</code></td><td>circuits</td><td><code>Ceq=sum(Ci)</code></td><td><code>Ci[]</code></td><td>F</td><td>Capacitors in parallel</td></tr>
+<tr><td><code>resistor_series</code></td><td>circuits</td><td><code>Req=sum(Ri)</code></td><td><code>Ri[]</code></td><td>ohm</td><td>Resistors in series</td></tr>
+<tr><td><code>resistor_parallel</code></td><td>circuits</td><td><code>1/Req=sum(1/Ri)</code></td><td><code>Ri[]</code></td><td>ohm</td><td>Resistors in parallel</td></tr>
+<tr><td><code>kirchhoff_current</code></td><td>circuits</td><td><code>sum(I_in)=sum(I_out)</code></td><td><code>currents</code></td><td>A</td><td>Charge conservation at a node</td></tr>
+<tr><td><code>kirchhoff_voltage</code></td><td>circuits</td><td><code>sum(V_loop)=0</code></td><td><code>voltages</code></td><td>V</td><td>Energy conservation around a loop</td></tr>
+<tr><td><code>capacitor_charging</code></td><td>circuits</td><td><code>Q=CV*(1-exp(-t/(R*C)))</code></td><td><code>C,V,R,t</code></td><td>C</td><td>RC charging from zero charge</td></tr>
+<tr><td><code>capacitor_discharging</code></td><td>circuits</td><td><code>Q=Q0*exp(-t/(R*C))</code></td><td><code>Q0,R,C,t</code></td><td>C</td><td>RC discharge</td></tr>
+<tr><td><code>faraday_law</code></td><td>induction</td><td><code>emf=-N*d(Phi_B)/dt</code></td><td><code>N,dPhi,dt</code></td><td>V</td><td>Electromagnetic induction</td></tr>
+<tr><td><code>lenz_law</code></td><td>induction</td><td><code>induced_current_opposes_flux_change</code></td><td><code>flux change</code></td><td>direction rule</td><td>Lenz law</td></tr>
+<tr><td><code>self_inductance</code></td><td>induction</td><td><code>emf=-L*dI/dt</code></td><td><code>L,dI,dt</code></td><td>V</td><td>Inductor voltage</td></tr>
+<tr><td><code>rl_time_constant</code></td><td>induction</td><td><code>tau=L/R</code></td><td><code>L,R</code></td><td>s</td><td>RL transient</td></tr>
+<tr><td><code>transformer_power</code></td><td>induction</td><td><code>Vp*Ip=Vs*Is</code></td><td><code>Vp,Ip,Vs</code></td><td>W</td><td>Ideal transformer power conservation</td></tr>
+<tr><td><code>ac_impedance</code></td><td>ac</td><td><code>Z=sqrt(R^2+(XL-XC)^2)</code></td><td><code>R,XL,XC</code></td><td>ohm</td><td>Series RLC impedance magnitude</td></tr>
+<tr><td><code>ac_average_power</code></td><td>ac</td><td><code>P=Vrms*Irms*cos(phi)</code></td><td><code>Vrms,Irms,phi</code></td><td>W</td><td>Real AC power</td></tr>
+<tr><td><code>electromagnetic_energy_density</code></td><td>electromagnetism</td><td><code>u=0.5*epsilon0*E^2+B^2/(2*mu0)</code></td><td><code>E,B</code></td><td>J/m^3</td><td>Electric plus magnetic field energy</td></tr>
+<tr><td><code>special_relativistic_energy</code></td><td>relativity</td><td><code>E=sqrt(p^2*c^2+m^2*c^4)</code></td><td><code>p,m</code></td><td>J</td><td>Total relativistic energy</td></tr>
+<tr><td><code>relativistic_kinetic_energy</code></td><td>relativity</td><td><code>K=(gamma-1)*m*c^2</code></td><td><code>gamma,m</code></td><td>J</td><td>Relativistic kinetic energy</td></tr>
+<tr><td><code>photoelectric_equation</code></td><td>modern_physics</td><td><code>Kmax=h*f-phi</code></td><td><code>h,f,phi</code></td><td>J</td><td>Einstein photoelectric equation</td></tr>
+<tr><td><code>photon_wavelength</code></td><td>quantum</td><td><code>lambda=c/f</code></td><td><code>c,f</code></td><td>m</td><td>Photon wavelength</td></tr>
+<tr><td><code>reduced_planck_constant</code></td><td>quantum</td><td><code>hbar=h/(2*pi)</code></td><td><code>h</code></td><td>J s</td><td>Reduced Planck constant</td></tr>
+<tr><td><code>compton_scattering</code></td><td>quantum</td><td><code>delta_lambda=h/(m_e*c)*(1-cos(theta))</code></td><td><code>h,m_e,c,theta</code></td><td>m</td><td>Compton wavelength shift</td></tr>
+<tr><td><code>quantum_uncertainty_energy_time</code></td><td>quantum</td><td><code>delta_E*delta_t&gt;=hbar/2</code></td><td><code>delta_E,delta_t</code></td><td>J s</td><td>Energy-time uncertainty relation</td></tr>
+<tr><td><code>quantum_tunneling_decay</code></td><td>quantum</td><td><code>T approximately exp(-2*kappa*a)</code></td><td><code>kappa,a</code></td><td>dimensionless</td><td>Rectangular barrier approximation</td></tr>
+<tr><td><code>nuclear_binding_energy</code></td><td>nuclear</td><td><code>BE=delta_m*c^2</code></td><td><code>delta_m</code></td><td>J</td><td>Mass defect binding energy</td></tr>
+<tr><td><code>nuclear_reaction_q_value</code></td><td>nuclear</td><td><code>Q=(m_initial-m_final)*c^2</code></td><td><code>m_initial,m_final</code></td><td>J</td><td>Reaction Q value</td></tr>
+<tr><td><code>nuclear_half_life</code></td><td>nuclear</td><td><code>T_half=ln(2)/lambda</code></td><td><code>lambda</code></td><td>s</td><td>Radioactive half-life</td></tr>
+<tr><td><code>nuclear_mean_lifetime</code></td><td>nuclear</td><td><code>tau=1/lambda</code></td><td><code>lambda</code></td><td>s</td><td>Mean lifetime</td></tr>
+<tr><td><code>luminosity</code></td><td>astrophysics</td><td><code>L=4*pi*R^2*sigma*T^4</code></td><td><code>R,T</code></td><td>W</td><td>Blackbody stellar luminosity</td></tr>
+<tr><td><code>inverse_square_law</code></td><td>astrophysics</td><td><code>F=L/(4*pi*d^2)</code></td><td><code>L,d</code></td><td>W/m^2</td><td>Flux at distance d</td></tr>
+<tr><td><code>redshift</code></td><td>astrophysics</td><td><code>z=(lambda_obs-lambda_emit)/lambda_emit</code></td><td><code>lambda_obs,lambda_emit</code></td><td>dimensionless</td><td>Spectral redshift</td></tr>
+<tr><td><code>critical_density</code></td><td>cosmology</td><td><code>rho_c=3*H^2/(8*pi*G)</code></td><td><code>H,G</code></td><td>kg/m^3</td><td>Critical density in cosmology</td></tr>
+<tr><td><code>solid_state_ohm</code></td><td>solid_state</td><td><code>J=sigma*E</code></td><td><code>sigma,E</code></td><td>A/m^2</td><td>Microscopic Ohm law</td></tr>
+<tr><td><code>conductivity_resistivity</code></td><td>solid_state</td><td><code>sigma=1/rho</code></td><td><code>rho</code></td><td>S/m</td><td>Reciprocal material property</td></tr>
+<tr><td><code>debye_temperature</code></td><td>solid_state</td><td><code>Theta_D=hbar*omega_D/kB</code></td><td><code>omega_D</code></td><td>K</td><td>Debye temperature</td></tr>
+<tr><td><code>diode_shockley</code></td><td>semiconductor</td><td><code>I=Is*(exp(q*V/(n*kB*T))-1)</code></td><td><code>Is,q,V,n,kB,T</code></td><td>A</td><td>Ideal diode model</td></tr>
+<tr><td><code>bjt_current</code></td><td>semiconductor</td><td><code>IE=IC+IB</code></td><td><code>IC,IB</code></td><td>A</td><td>BJT current conservation</td></tr>
+<tr><td><code>calculus_power_rule</code></td><td>mathematics</td><td><code>d(x^n)/dx=n*x^(n-1)</code></td><td><code>n,x</code></td><td>varies</td><td>Power differentiation rule</td></tr>
+<tr><td><code>calculus_exponential</code></td><td>mathematics</td><td><code>d(exp(x))/dx=exp(x)</code></td><td><code>x</code></td><td>varies</td><td>Exponential derivative</td></tr>
+<tr><td><code>calculus_sine</code></td><td>mathematics</td><td><code>d(sin(x))/dx=cos(x)</code></td><td><code>x</code></td><td>varies</td><td>Sine derivative</td></tr>
+<tr><td><code>calculus_power_integral</code></td><td>mathematics</td><td><code>integral(x^n dx)=x^(n+1)/(n+1)+C</code></td><td><code>n,x</code></td><td>varies</td><td>For n not equal to -1</td></tr>
+<tr><td><code>vector_gradient</code></td><td>vector_calculus</td><td><code>grad(f)=nabla(f)</code></td><td><code>f</code></td><td>field per length</td><td>Scalar field gradient</td></tr>
+<tr><td><code>vector_divergence</code></td><td>vector_calculus</td><td><code>div(A)=nabla dot A</code></td><td><code>A</code></td><td>field per length</td><td>Vector field divergence</td></tr>
+<tr><td><code>vector_curl</code></td><td>vector_calculus</td><td><code>curl(A)=nabla cross A</code></td><td><code>A</code></td><td>field per length</td><td>Vector field curl</td></tr>
+<tr><td><code>vector_laplacian</code></td><td>vector_calculus</td><td><code>laplacian(f)=nabla^2(f)</code></td><td><code>f</code></td><td>field per length squared</td><td>Scalar Laplacian</td></tr>
+<tr><td><code>trapezoidal_integration</code></td><td>numerical</td><td><code>I=h/2*(f0+2*sum(fi)+fn)</code></td><td><code>h,samples</code></td><td>integral unit</td><td>Composite trapezoidal rule</td></tr>
+<tr><td><code>simpson_integration</code></td><td>numerical</td><td><code>I=h/3*(f0+4*f1+2*f2+...+fn)</code></td><td><code>h,samples</code></td><td>integral unit</td><td>Composite Simpson rule</td></tr>
+<tr><td><code>euler_ode</code></td><td>numerical</td><td><code>y[n+1]=y[n]+h*f(x[n],y[n])</code></td><td><code>x,y,h,f</code></td><td>dependent variable</td><td>Forward Euler method</td></tr>
+<tr><td><code>runge_kutta_fourth_order</code></td><td>numerical</td><td><code>y[n+1]=y[n]+h*(k1+2*k2+2*k3+k4)/6</code></td><td><code>y,h,k1,k2,k3,k4</code></td><td>dependent variable</td><td>Fourth-order Runge-Kutta method</td></tr>
+<tr><td><code>absolute_measurement_error</code></td><td>experimental</td><td><code>abs(measured-true)</code></td><td><code>measured,true</code></td><td>measurement unit</td><td>Absolute error</td></tr>
+<tr><td><code>relative_measurement_error</code></td><td>experimental</td><td><code>abs(measured-true)/abs(true)</code></td><td><code>measured,true</code></td><td>dimensionless</td><td>Relative error</td></tr>
+<tr><td><code>percentage_uncertainty</code></td><td>experimental</td><td><code>100*delta_x/x</code></td><td><code>delta_x,x</code></td><td>percent</td><td>Relative uncertainty as percentage</td></tr>
+<tr><td><code>sample_standard_deviation</code></td><td>experimental</td><td><code>sqrt(sum((x-mean)^2)/(n-1))</code></td><td><code>x[],n</code></td><td>measurement unit</td><td>Sample standard deviation</td></tr>
+<tr><td><code>standard_error_mean</code></td><td>experimental</td><td><code>s/sqrt(n)</code></td><td><code>s,n</code></td><td>measurement unit</td><td>Standard error</td></tr>
+<tr><td><code>position_vector</code></td><td>vector_kinematics</td><td><code>r(t)=x(t)i+y(t)j+z(t)k</code></td><td><code>x,y,z,t</code></td><td>m</td><td>Position vector in Cartesian coordinates</td></tr>
+<tr><td><code>velocity_vector</code></td><td>vector_kinematics</td><td><code>v=dr/dt</code></td><td><code>r,t</code></td><td>m/s</td><td>First time derivative of position</td></tr>
+<tr><td><code>acceleration_vector</code></td><td>vector_kinematics</td><td><code>a=dv/dt=d2r/dt2</code></td><td><code>v,r,t</code></td><td>m/s^2</td><td>Second time derivative of position</td></tr>
+<tr><td><code>projectile_horizontal_component</code></td><td>projectile</td><td><code>ux=u*cos(theta)</code></td><td><code>u,theta</code></td><td>m/s</td><td>Horizontal launch velocity</td></tr>
+<tr><td><code>projectile_vertical_component</code></td><td>projectile</td><td><code>uy=u*sin(theta)</code></td><td><code>u,theta</code></td><td>m/s</td><td>Vertical launch velocity</td></tr>
+<tr><td><code>projectile_horizontal_position</code></td><td>projectile</td><td><code>x=u*cos(theta)*t</code></td><td><code>u,theta,t</code></td><td>m</td><td>No horizontal acceleration</td></tr>
+<tr><td><code>projectile_vertical_position</code></td><td>projectile</td><td><code>y=u*sin(theta)*t-0.5*g*t^2</code></td><td><code>u,theta,t,g</code></td><td>m</td><td>Vertical projectile displacement</td></tr>
+<tr><td><code>average_velocity_constant_acceleration</code></td><td>kinematics</td><td><code>v_avg=(u+v)/2</code></td><td><code>u,v</code></td><td>m/s</td><td>Constant acceleration</td></tr>
+<tr><td><code>coefficient_restitution</code></td><td>collisions</td><td><code>e=(v2-v1)/(u1-u2)</code></td><td><code>u1,u2,v1,v2</code></td><td>dimensionless</td><td>One-dimensional collision convention</td></tr>
+<tr><td><code>rolling_no_slip</code></td><td>rotation</td><td><code>v=r*omega</code></td><td><code>r,omega</code></td><td>m/s</td><td>Pure rolling constraint</td></tr>
+<tr><td><code>shear_viscosity</code></td><td>fluids</td><td><code>eta=shear_stress/(du/dy)</code></td><td><code>shear_stress,velocity_gradient</code></td><td>Pa s</td><td>Newtonian fluid viscosity</td></tr>
+<tr><td><code>spherical_wave_intensity</code></td><td>waves</td><td><code>I=P/(4*pi*r^2)</code></td><td><code>P,r</code></td><td>W/m^2</td><td>Isotropic point source</td></tr>
+<tr><td><code>law_reflection</code></td><td>optics</td><td><code>i=r</code></td><td><code>i,r</code></td><td>rad</td><td>Angles measured from normal</td></tr>
+<tr><td><code>mirror_equation</code></td><td>optics</td><td><code>1/f=1/u+1/v</code></td><td><code>f,u,v</code></td><td>1/m</td><td>Spherical mirror paraxial approximation</td></tr>
+<tr><td><code>thin_lens_equation</code></td><td>optics</td><td><code>1/f=1/do+1/di</code></td><td><code>f,do,di</code></td><td>1/m</td><td>Thin lens sign convention</td></tr>
+<tr><td><code>magnification_height</code></td><td>optics</td><td><code>m=hi/ho</code></td><td><code>hi,ho</code></td><td>dimensionless</td><td>Transverse magnification</td></tr>
+<tr><td><code>magnification_distance</code></td><td>optics</td><td><code>m=-di/do</code></td><td><code>di,do</code></td><td>dimensionless</td><td>Common real-is-positive thin lens convention</td></tr>
+<tr><td><code>lens_power</code></td><td>optics</td><td><code>P=1/f</code></td><td><code>f</code></td><td>diopter</td><td>Focal length in metres</td></tr>
+<tr><td><code>young_double_slit</code></td><td>optics</td><td><code>delta_y=lambda*D/d</code></td><td><code>lambda,D,d</code></td><td>m</td><td>Small-angle fringe spacing</td></tr>
+<tr><td><code>single_slit_diffraction</code></td><td>optics</td><td><code>a*sin(theta)=m*lambda</code></td><td><code>a,theta,m,lambda</code></td><td>m</td><td>Dark fringes</td></tr>
+<tr><td><code>gauss_integral_law</code></td><td>electrostatics</td><td><code>integral(E dot dA)=Q_enclosed/epsilon0</code></td><td><code>E,A,Q_enclosed</code></td><td>N m^2/C</td><td>Integral Gauss law</td></tr>
+<tr><td><code>potential_energy_charges</code></td><td>electrostatics</td><td><code>U=k*q1*q2/r</code></td><td><code>q1,q2,r</code></td><td>J</td><td>Two point charges</td></tr>
+<tr><td><code>capacitor_energy_charge</code></td><td>circuits</td><td><code>U=Q^2/(2*C)</code></td><td><code>Q,C</code></td><td>J</td><td>Stored capacitor energy</td></tr>
+<tr><td><code>magnetic_lorentz_vector</code></td><td>magnetism</td><td><code>F=q*(E+v cross B)</code></td><td><code>q,E,v,B</code></td><td>N</td><td>Full Lorentz force</td></tr>
+<tr><td><code>faraday_induction</code></td><td>induction</td><td><code>emf=-N*d(Phi_B)/dt</code></td><td><code>N,dPhi_B,dt</code></td><td>V</td><td>Faraday law with Lenz sign</td></tr>
+<tr><td><code>self_induction</code></td><td>induction</td><td><code>emf=-L*dI/dt</code></td><td><code>L,dI,dt</code></td><td>V</td><td>Self-induced EMF</td></tr>
+<tr><td><code>rms_current</code></td><td>ac</td><td><code>Irms=Imax/sqrt(2)</code></td><td><code>Imax</code></td><td>A</td><td>Sinusoidal current</td></tr>
+<tr><td><code>capacitive_reactance</code></td><td>ac</td><td><code>XC=1/(omega*C)</code></td><td><code>omega,C</code></td><td>ohm</td><td>Capacitive reactance</td></tr>
+<tr><td><code>inductive_reactance</code></td><td>ac</td><td><code>XL=omega*L</code></td><td><code>omega,L</code></td><td>ohm</td><td>Inductive reactance</td></tr>
+<tr><td><code>electromagnetic_wave_relation</code></td><td>electromagnetism</td><td><code>c=f*lambda</code></td><td><code>f,lambda</code></td><td>m/s</td><td>Vacuum wave relation</td></tr>
+<tr><td><code>electric_magnetic_field_amplitude</code></td><td>electromagnetism</td><td><code>E=c*B</code></td><td><code>E,B</code></td><td>V/m and T</td><td>Plane electromagnetic wave in vacuum</td></tr>
+<tr><td><code>radiation_pressure_absorbed</code></td><td>electromagnetism</td><td><code>p=I/c</code></td><td><code>I</code></td><td>Pa</td><td>Absorbing surface</td></tr>
+<tr><td><code>radiation_pressure_reflected</code></td><td>electromagnetism</td><td><code>p=2*I/c</code></td><td><code>I</code></td><td>Pa</td><td>Perfectly reflecting surface</td></tr>
+<tr><td><code>photon_wavelength_from_momentum</code></td><td>quantum</td><td><code>lambda=h/p</code></td><td><code>h,p</code></td><td>m</td><td>Photon or de Broglie relation</td></tr>
+<tr><td><code>atomic_transition_energy</code></td><td>atomic</td><td><code>delta_E=h*f</code></td><td><code>delta_E,f</code></td><td>J</td><td>Photon energy transition</td></tr>
+<tr><td><code>nuclear_mass_defect</code></td><td>nuclear</td><td><code>BE=delta_m*c^2</code></td><td><code>delta_m</code></td><td>J</td><td>Binding energy from mass defect</td></tr>
+<tr><td><code>nuclear_mass_number_conservation</code></td><td>nuclear</td><td><code>sum(A_initial)=sum(A_final)</code></td><td><code>A_initial,A_final</code></td><td>integer</td><td>Nucleon number conservation</td></tr>
+<tr><td><code>nuclear_atomic_number_conservation</code></td><td>nuclear</td><td><code>sum(Z_initial)=sum(Z_final)</code></td><td><code>Z_initial,Z_final</code></td><td>integer</td><td>Charge conservation in nuclear reactions</td></tr>
+<tr><td><code>planck_radiation</code></td><td>thermal_radiation</td><td><code>B_lambda=2*h*c^2/lambda^5/(exp(h*c/(lambda*kB*T))-1)</code></td><td><code>h,c,lambda,kB,T</code></td><td>spectral radiance</td><td>Planck blackbody radiation</td></tr>
+<tr><td><code>newton_law_cooling</code></td><td>thermal</td><td><code>dT/dt=-k*(T-Tenv)</code></td><td><code>k,T,Tenv</code></td><td>K/s</td><td>Newton cooling approximation</td></tr>
+<tr><td><code>linear_regression</code></td><td>experimental</td><td><code>y=m*x+c</code></td><td><code>m,c,x</code></td><td>dependent unit</td><td>Linear fit model</td></tr>
+<tr><td><code>variance_sample</code></td><td>experimental</td><td><code>s2=sum((xi-xbar)^2)/(n-1)</code></td><td><code>xi,xbar,n</code></td><td>unit squared</td><td>Sample variance</td></tr></tbody></table></div>
 <h2 id="examples">Practical GSVE examples</h2>
 <p>These examples use the implemented GSVE syntax: <code>define</code> declarations, <code>func</code> functions, semicolon-terminated statements, arrays, objects, <code>for value in array</code> iteration, and member calls.</p>
 <pre><code>import gs_physics;
