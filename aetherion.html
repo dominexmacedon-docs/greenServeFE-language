@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f6fa">
+<meta name="description" content="Aetherion: four equations for force, motion, relative position and feedback control, with clear worked examples and PDF export.">
+<title>Aetherion — Physics and Robotics Equations</title>
+<style>
+:root{--ink:#172033;--muted:#526078;--paper:#fff;--blue:#174ea6;--pale:#edf3ff;--line:#dce4f0}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf3;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.58}
+.toolbar{position:sticky;top:0;z-index:10;display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+button{border:0;border-radius:9px;padding:13px 22px;background:var(--blue);color:#fff;font:700 16px Arial,sans-serif;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#status{font-size:14px;color:var(--muted)}
+.book{max-width:980px;margin:28px auto;padding:0 18px}
+.page{position:relative;background:var(--paper);margin:0 auto 24px;padding:58px 68px 72px;min-height:1040px;box-shadow:0 8px 28px #18243a16;break-after:page}
+.page:last-child{break-after:auto}
+.kicker{font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--blue)}
+h1{font-size:64px;line-height:1.08;letter-spacing:-2px;margin:16px 0;font-weight:800}
+h2{font-size:36px;line-height:1.2;letter-spacing:-.7px;margin:0 0 20px;font-weight:800}
+h3{font-size:22px;margin:24px 0 8px;font-weight:800}
+p{margin:10px 0 16px}
+.lead{font-size:23px;color:var(--muted);line-height:1.45}
+.eqbox{margin:24px 0;padding:25px 18px;background:var(--pale);border:2px solid #c9d9f5;border-radius:13px;text-align:center}
+.eq{font-family:Arial,Helvetica,sans-serif;font-size:clamp(30px,5vw,48px);font-weight:800;line-height:1.35;letter-spacing:.2px;color:#102d5c;overflow-wrap:anywhere}
+.eq.small{font-size:clamp(24px,3.7vw,34px)}
+.eqcaption{margin-top:8px;font-size:13px;font-weight:800;letter-spacing:1px;color:#496080;text-transform:uppercase}
+.step{margin:12px 0;padding:15px 18px;border-left:4px solid var(--blue);background:#f7f9fc}
+.step strong{display:block;margin-bottom:5px}
+.result{font-size:25px;font-weight:800;color:#123d82}
+.note{padding:14px 17px;background:#fff8e7;border:1px solid #ead9a9;border-radius:9px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tile{padding:16px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe}
+ul,ol{padding-left:25px}
+li{margin:7px 0}
+.footer{position:absolute;bottom:24px;left:68px;right:68px;border-top:1px solid var(--line);padding-top:9px;color:#718096;font-size:12px;display:flex;justify-content:space-between}
+.cover{display:flex;flex-direction:column;justify-content:center;min-height:900px}
+.cover .eq{font-size:38px}
+a{color:var(--blue);font-weight:700;overflow-wrap:anywhere}
+@media(max-width:650px){body{font-size:16px}.book{margin:0;padding:0}.page{min-height:0;padding:38px 25px 66px;margin-bottom:12px}.footer{left:25px;right:25px}h1{font-size:48px}h2{font-size:29px}.two{grid-template-columns:1fr}}
+@media print{body{background:#fff}.toolbar{display:none}.book{margin:0;padding:0;max-width:none}.page{box-shadow:none;margin:0;min-height:100vh}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+<button id="pdfButton" type="button">Download PDF</button>
+<span id="status" aria-live="polite">Aetherion · Physics and Robotics Equations</span>
+</div>
+<main class="book" id="book">
+<section class="page cover">
+<div class="kicker">Physics · Robotics · Motion · Control</div>
+<h1>AETHERION</h1>
+<p class="lead">A compact four-equation framework for understanding forces, movement, target position, and feedback control.</p>
+<div class="eqbox"><div class="eq">a = (Σ Fᵢ) / m</div><div class="eq">dr/dt = v &nbsp;&nbsp; dv/dt = a</div><div class="eq">R(t) = rₜ(t) − r(t)</div><div class="eq">u(t) = Kₚe(t) + Kᴅ de(t)/dt</div></div>
+<p><strong>Four equations. One connected way to reason about physical movement.</strong></p>
+<p>Learning notes with worked calculations and practical applications.</p>
+<div class="footer"><span>Aetherion</span><span>Physics and Robotics Notes · 01</span></div>
+</section>
+
+<section class="page">
+<div class="kicker">Start here</div>
+<h2>What the four equations describe</h2>
+<p>Aetherion links four important ideas. First, forces determine acceleration. Next, acceleration changes velocity and position. Relative position describes where the target is compared with the current object. Finally, feedback control uses error and its rate of change to calculate a correction.</p>
+<div class="step"><strong>1 · Force</strong>Calculate the net force, then determine acceleration.</div>
+<div class="step"><strong>2 · Motion</strong>Update velocity and position as time passes.</div>
+<div class="step"><strong>3 · Relative position</strong>Measure the displacement from the current position to the target.</div>
+<div class="step"><strong>4 · Feedback control</strong>Use position error and its rate of change to calculate a control output.</div>
+<h3>Symbols and units</h3>
+<ul>
+<li><strong>Fᵢ</strong> — an individual force, measured in newtons (N).</li>
+<li><strong>m</strong> — mass, measured in kilograms (kg).</li>
+<li><strong>a</strong> — acceleration, measured in metres per second squared (m/s²).</li>
+<li><strong>r</strong> — position (m); <strong>v</strong> — velocity (m/s).</li>
+<li><strong>R</strong> — target-relative position (m).</li>
+<li><strong>e</strong> — desired value minus measured value.</li>
+<li><strong>u</strong> — controller output; its units depend on the actuator and control design.</li>
+</ul>
+<div class="note"><strong>Important:</strong> Use a consistent coordinate system, reference frame, sign convention, and unit system. These equations are a framework, not a complete model of every robot or spacecraft.</div>
+<div class="footer"><span>Aetherion</span><span>Understanding the framework · 02</span></div>
+</section>
+
+<section class="page">
+<div class="kicker">Equation 01</div>
+<h2>Net force determines acceleration</h2>
+<p>Add all forces represented in the physical model as vectors. Divide the resulting net force by the object's mass.</p>
+<div class="eqbox"><div class="eq">a = (Σ Fᵢ) / m</div><div class="eqcaption">Force and acceleration</div></div>
+<p><strong>Why it is useful:</strong> estimate how quickly an object accelerates under motor thrust, gravity, friction, drag, or other modeled forces.</p>
+<h3>Worked example · A delivery robot</h3>
+<p>A robot has a mass of <strong>5 kg</strong>. Its motor pushes forward with <strong>20 N</strong>. Rolling resistance pushes backward with <strong>5 N</strong>. Take forward as the positive direction.</p>
+<div class="step"><strong>Step 1 · Calculate net force</strong><div class="eq small">ΣF = 20 N − 5 N = 15 N</div></div>
+<div class="step"><strong>Step 2 · Divide by mass</strong><div class="eq small">a = 15 N / 5 kg</div></div>
+<div class="step"><strong>Answer</strong><div class="eq result">a = 3 m/s² forward</div></div>
+<p>The robot's forward velocity increases by 3 m/s each second under these simplified constant-force conditions.</p>
+<h3>Where it can be used</h3>
+<ul><li>Estimating acceleration from a robot's drive force.</li><li>Modeling friction and external forces in a simulation.</li><li>Estimating thrust-driven motion in a simplified vehicle model.</li></ul>
+<div class="note">For a real robot, motor torque must be converted through gearing and wheel radius. Traction, changing loads, and motor dynamics may also matter.</div>
+<div class="footer"><span>Aetherion</span><span>Net force · 03</span></div>
+</section>
+
+<section class="page">
+<div class="kicker">Equation 02</div>
+<h2>Motion changes over time</h2>
+<p>Position changes according to velocity. Velocity changes according to acceleration.</p>
+<div class="eqbox"><div class="eq small">dr/dt = v</div><div class="eq small">dv/dt = a</div><div class="eqcaption">Motion relationships</div></div>
+<p><strong>Why it is useful:</strong> calculate how an object's position and velocity evolve over time. In a computer simulation, these changes are often approximated in small time steps.</p>
+<h3>Worked example · A robot moves for 0.2 seconds</h3>
+<p>Initial position <strong>x₀ = 0 m</strong>, initial velocity <strong>v₀ = 0.5 m/s</strong>, constant acceleration <strong>a = 3 m/s²</strong>, and time interval <strong>Δt = 0.2 s</strong>.</p>
+<div class="step"><strong>Step 1 · Calculate final velocity</strong><div class="eq small">v = v₀ + aΔt</div><div class="eq small">v = 0.5 + (3 × 0.2)</div><div class="eq result">v = 1.1 m/s</div></div>
+<div class="step"><strong>Step 2 · Calculate new position</strong><div class="eq small">x = x₀ + v₀Δt + ½a(Δt)²</div><div class="eq small">x = 0 + (0.5 × 0.2) + ½(3)(0.2)²</div><div class="eq result">x = 0.16 m</div></div>
+<p><strong>Answer:</strong> after 0.2 seconds, the robot moves to 0.16 m and its velocity becomes 1.1 m/s.</p>
+<div class="note">This example uses exact constant-acceleration formulas. Numerical integration of the differential equations is an approximation and can introduce time-step error.</div>
+<div class="footer"><span>Aetherion</span><span>Motion over time · 04</span></div>
+</section>
+
+<section class="page">
+<div class="kicker">Equation 03</div>
+<h2>Find the target-relative position</h2>
+<p>Subtract the current position from the target position. Both positions must use the same coordinate frame and refer to the same instant.</p>
+<div class="eqbox"><div class="eq">R(t) = rₜ(t) − r(t)</div><div class="eqcaption">Target position minus current position</div></div>
+<p><strong>Why it is useful:</strong> determine the direction and distance to a waypoint, marker, or moving object.</p>
+<h3>Worked example · A robot approaches a marker</h3>
+<p>The robot is at <strong>(1, 2) m</strong>. The target is at <strong>(4, 6) m</strong>.</p>
+<div class="step"><strong>Step 1 · Subtract each coordinate</strong><div class="eq small">R = (4, 6) − (1, 2)</div><div class="eq result">R = (3, 4) m</div></div>
+<div class="step"><strong>Step 2 · Calculate straight-line distance</strong><div class="eq small">|R| = √(3² + 4²)</div><div class="eq small">|R| = √(9 + 16) = √25</div><div class="eq result">|R| = 5 m</div></div>
+<p><strong>Answer:</strong> the target is 3 m east and 4 m north, with a straight-line separation of 5 m.</p>
+<h3>Where it can be used</h3>
+<ul><li>Finding the direction and distance to a waypoint.</li><li>Measuring the gap between a robot and a moving object.</li><li>Providing position error to a navigation controller.</li></ul>
+<div class="note">Relative position alone does not predict a future intercept. A moving target requires velocity estimation and prediction of its future position.</div>
+<div class="footer"><span>Aetherion</span><span>Relative position · 05</span></div>
+</section>
+
+<section class="page">
+<div class="kicker">Equation 04</div>
+<h2>Calculate a feedback correction</h2>
+<p>A proportional-derivative (PD) controller combines the present error with the rate at which the error changes.</p>
+<div class="eqbox"><div class="eq small">u(t) = Kₚ e(t) + Kᴅ · de(t)/dt</div><div class="eqcaption">Proportional + derivative control</div></div>
+<p><strong>Why it is useful:</strong> calculate a correction that can help a robot approach a desired position while accounting for how quickly the error is changing.</p>
+<h3>Worked example · Position correction</h3>
+<p>Error <strong>e = 1.5 m</strong>; error rate <strong>de/dt = −0.4 m/s</strong>; proportional gain <strong>Kₚ = 4 N/m</strong>; derivative gain <strong>Kᴅ = 3 N·s/m</strong>. Assume the output is a requested force.</p>
+<div class="step"><strong>Step 1 · Proportional term</strong><div class="eq small">Kₚe = 4 × 1.5 = 6 N</div></div>
+<div class="step"><strong>Step 2 · Derivative term</strong><div class="eq small">Kᴅ(de/dt) = 3 × (−0.4) = −1.2 N</div></div>
+<div class="step"><strong>Step 3 · Add both terms</strong><div class="eq small">u = 6 − 1.2</div><div class="eq result">u = 4.8 N</div></div>
+<p>The requested force is positive toward the target. Since the robot is already moving toward the target, the derivative term reduces the requested force.</p>
+<div class="note">A PD controller does not automatically guarantee stability or zero steady-state error. Real systems need gain tuning, actuator limits, sensor filtering, correct sampling, and safety testing.</div>
+<div class="footer"><span>Aetherion</span><span>Feedback control · 06</span></div>
+</section>
+
+<section class="page">
+<div class="kicker">Combined example</div>
+<h2>Connect all four equations</h2>
+<p>Consider a simplified one-dimensional mobile robot. Its mass is 5 kg, motor force is 20 N forward, resistance is 5 N backward, initial velocity is 0.5 m/s, and the time step is 0.2 s. It starts at x = 0 m and aims for x = 1 m.</p>
+<div class="step"><strong>1 · Force gives acceleration</strong><div class="eq small">a = (20 − 5) / 5 = 3 m/s²</div></div>
+<div class="step"><strong>2 · Motion updates velocity and position</strong><div class="eq small">v = 0.5 + (3 × 0.2) = 1.1 m/s</div><div class="eq small">x = 0 + (0.5 × 0.2) + ½(3)(0.2²)</div><div class="eq result">x = 0.16 m</div></div>
+<div class="step"><strong>3 · Relative position gives remaining distance</strong><div class="eq small">R = 1.00 − 0.16</div><div class="eq result">R = 0.84 m</div></div>
+<div class="step"><strong>4 · Feedback calculates a correction</strong><p>Suppose the previous error was 1.00 m. The average error rate is (0.84 − 1.00) / 0.2 = −0.8 m/s. With Kₚ = 4 N/m and Kᴅ = 3 N·s/m:</p><div class="eq small">u = 4(0.84) + 3(−0.8)</div><div class="eq result">u = 0.96 N</div></div>
+<p><strong>What the sequence means:</strong> force determines acceleration; motion updates the robot state; relative position measures the remaining gap; feedback calculates a correction.</p>
+<div class="note">This is a teaching example, not a validated robot controller. A real implementation must define how the controller output drives the actuator and must model actuator dynamics, saturation, sampling, and safety constraints. Do not add the PD output to physical forces without defining that relationship.</div>
+<div class="footer"><span>Aetherion</span><span>Integrated calculation · 07</span></div>
+</section>
+
+<section class="page">
+<div class="kicker">Applications and limitations</div>
+<h2>Where Aetherion can be useful</h2>
+<div class="two">
+<div class="tile"><h3>Mobile robotics</h3><p>Estimate acceleration, update movement, measure distance to a waypoint, and calculate corrections.</p></div>
+<div class="tile"><h3>Robotic arms</h3><p>Use target error and feedback for positioning, together with joint geometry and torque models.</p></div>
+<div class="tile"><h3>Vehicle simulation</h3><p>Model forces and motion, compare a vehicle with its path, and calculate steering or speed corrections.</p></div>
+<div class="tile"><h3>Physics education</h3><p>Explore how modeled forces and control inputs change an object's motion over time.</p></div>
+</div>
+<h3>Earth and space applications</h3>
+<p>For Earth-based models, additional effects may include gravity, air resistance, wind, friction, terrain, and Earth-fixed reference frames. Space models may need gravity from multiple bodies, orbital reference frames, thrust, changing mass, and attitude dynamics.</p>
+<h3>What these four equations do not provide alone</h3>
+<ul><li>Robot kinematics, joint geometry, and inverse kinematics.</li><li>Detailed motor, gearbox, wheel, or actuator models.</li><li>Camera, lidar, GPS, IMU, and encoder processing.</li><li>Mapping, path planning, obstacle avoidance, and collision checking.</li><li>Stability proofs, fault handling, and safety certification.</li></ul>
+<div class="note"><strong>Conclusion:</strong> Aetherion connects force, motion, target-relative geometry, and feedback control. It is a compact educational framework. Reliable real-world systems require accurate application-specific models, measurements, validation, and safety engineering.</div>
+<h3>PDF reference</h3>
+<p>The handwritten-style learning edition is also available here:<br><a href="https://github.com/dominexmacedon-docs/greenServeFE-language/releases/download/Aetherion/aetherion-physics-robotics-notes.pdf" target="_blank" rel="noopener">Open the Aetherion handwritten-style PDF</a>.</p>
+<div class="footer"><span>Aetherion</span><span>Applications and final notes · 08</span></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const button=document.getElementById('pdfButton');
+const status=document.getElementById('status');
+button.addEventListener('click',async()=>{
+ if(!window.html2canvas||!window.jspdf){status.textContent='PDF libraries could not load. Check your internet connection and try again.';return;}
+ button.disabled=true;status.textContent='Preparing pages for PDF…';
+ try{
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+  const pages=[...document.querySelectorAll('.page')];
+  for(let i=0;i<pages.length;i++){
+   status.textContent='Rendering page '+(i+1)+' of '+pages.length+'…';
+   const canvas=await html2canvas(pages[i],{scale:1.65,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:980});
+   const image=canvas.toDataURL('image/jpeg',0.94);
+   if(i>0)pdf.addPage('a4','portrait');
+   pdf.addImage(image,'JPEG',0,0,210,297,undefined,'FAST');
+  }
+  pdf.save('aetherion-physics-robotics-notes.pdf');
+  status.textContent='PDF downloaded · '+pages.length+' pages.';
+ }catch(error){
+  console.error(error);status.textContent='PDF export failed. Please reload the page and try again.';
+ }finally{button.disabled=false;}
+});
+</script>
+</body>
+</html>
