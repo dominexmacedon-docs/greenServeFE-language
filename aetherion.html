@@ -4,16 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4f6fa">
-<meta name="description" content="Aetherion: four equations for force, motion, relative position and feedback control, with clear worked examples and PDF export.">
+<meta name="description" content="Aetherion: four equations for force, motion, relative position and feedback control, with clear worked examples.">
 <title>Aetherion - Physics and Robotics Equations</title>
 <style>
 :root{--ink:#172033;--muted:#526078;--paper:#fff;--blue:#174ea6;--pale:#edf3ff;--line:#dce4f0}
 *{box-sizing:border-box}
 body{margin:0;background:#e9edf3;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:1.58}
-.toolbar{position:sticky;top:0;z-index:10;display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
-button{border:0;border-radius:9px;padding:13px 22px;background:var(--blue);color:#fff;font:700 16px Arial,sans-serif;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-#status{font-size:14px;color:var(--muted)}
 .book{max-width:980px;margin:28px auto;padding:0 18px}
 .page{position:relative;background:var(--paper);margin:0 auto 24px;padding:58px 68px 72px;min-height:1040px;box-shadow:0 8px 28px #18243a16;break-after:page}
 .page:last-child{break-after:auto}
@@ -40,14 +36,9 @@ li{margin:7px 0}
 .cover .eq{font-size:38px}
 a{color:var(--blue);font-weight:700;overflow-wrap:anywhere}
 @media(max-width:650px){body{font-size:16px}.book{margin:0;padding:0}.page{min-height:0;padding:38px 25px 66px;margin-bottom:12px}.footer{left:25px;right:25px}h1{font-size:48px}h2{font-size:29px}.two{grid-template-columns:1fr}}
-@media print{body{background:#fff}.toolbar{display:none}.book{margin:0;padding:0;max-width:none}.page{box-shadow:none;margin:0;min-height:100vh}}
 </style>
 </head>
 <body>
-<div class="toolbar">
-<button id="pdfButton" type="button">Download PDF</button>
-<span id="status" aria-live="polite">Aetherion · Physics and Robotics Equations</span>
-</div>
 <main class="book" id="book">
 <section class="page cover">
 <div class="kicker">Physics · Robotics · Motion · Control</div>
@@ -174,36 +165,8 @@ a{color:var(--blue);font-weight:700;overflow-wrap:anywhere}
 <h3>What these four equations do not provide alone</h3>
 <ul><li>Robot kinematics, joint geometry, and inverse kinematics.</li><li>Detailed motor, gearbox, wheel, or actuator models.</li><li>Camera, lidar, GPS, IMU, and encoder processing.</li><li>Mapping, path planning, obstacle avoidance, and collision checking.</li><li>Stability proofs, fault handling, and safety certification.</li></ul>
 <div class="note"><strong>Conclusion:</strong> Aetherion connects force, motion, target-relative geometry, and feedback control. It is a compact educational framework. Reliable real-world systems require accurate application-specific models, measurements, validation, and safety engineering.</div>
-<h3>PDF reference</h3>
-<p>The handwritten-style learning edition is also available here:<br><a href="https://github.com/dominexmacedon-docs/greenServeFE-language/releases/download/Aetherion/aetherion-physics-robotics-notes.pdf" target="_blank" rel="noopener">Open the Aetherion handwritten-style PDF</a>.</p>
 <div class="footer"><span>Aetherion</span><span>Applications and final notes · 08</span></div>
 </section>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>
-const button=document.getElementById('pdfButton');
-const status=document.getElementById('status');
-button.addEventListener('click',async()=>{
- if(!window.html2canvas||!window.jspdf){status.textContent='PDF libraries could not load. Check your internet connection and try again.';return;}
- button.disabled=true;status.textContent='Preparing pages for PDF…';
- try{
-  const {jsPDF}=window.jspdf;
-  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-  const pages=[...document.querySelectorAll('.page')];
-  for(let i=0;i<pages.length;i++){
-   status.textContent='Rendering page '+(i+1)+' of '+pages.length+'…';
-   const canvas=await html2canvas(pages[i],{scale:1.65,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:980});
-   const image=canvas.toDataURL('image/jpeg',0.94);
-   if(i>0)pdf.addPage('a4','portrait');
-   pdf.addImage(image,'JPEG',0,0,210,297,undefined,'FAST');
-  }
-  pdf.save('aetherion-physics-robotics-notes.pdf');
-  status.textContent='PDF downloaded · '+pages.length+' pages.';
- }catch(error){
-  console.error(error);status.textContent='PDF export failed. Please reload the page and try again.';
- }finally{button.disabled=false;}
-});
-</script>
 </body>
 </html>
