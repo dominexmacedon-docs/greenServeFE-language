@@ -144,4 +144,6 @@
   <url>
     <loc>https://greenservefe-language.dominexmacedon.workers.dev/vm.html</loc>
   </url>
+  <url><loc>https://greenservefe-language.dominexmacedon.workers.dev/filesystem.html</loc></url>
+  <url><loc>https://greenservefe-language.dominexmacedon.workers.dev/system.html</loc></url>
 </urlset>
