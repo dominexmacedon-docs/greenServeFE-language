@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1120">
+<meta name="description" content="Complete greenServeFE system module reference: Linux system information, environment variables, process enumeration, spawn and run, signals, disk and directory APIs with GSVE examples."><meta name="keywords" content="greenServeFE, system module, GSVE system API, Linux, POSIX, process management, environment variables, spawn, run, kill, system information"><meta name="author" content="Dominex Macedon"><meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://greenservefe-language.dominexmacedon.workers.dev/system.html">
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/dominexmacedon-docs/greenServeFE-language/main/greenServeFE-logo.png">
+<meta property="og:type" content="article"><meta property="og:title" content="greenServeFE System Module Reference"><meta property="og:description" content="Complete greenServeFE system module reference: Linux system information, environment variables, process enumeration, spawn and run, signals, disk and directory APIs with GSVE examples."><meta property="og:url" content="https://greenservefe-language.dominexmacedon.workers.dev/system.html"><meta property="og:image" content="https://raw.githubusercontent.com/dominexmacedon-docs/greenServeFE-language/main/greenServeFE-logo.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="greenServeFE System Module Reference"><meta name="twitter:description" content="Complete greenServeFE system module reference: Linux system information, environment variables, process enumeration, spawn and run, signals, disk and directory APIs with GSVE examples.">
+<title>greenServeFE System Module Reference</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"greenServeFE System Module Reference","description":"Complete greenServeFE system module reference: Linux system information, environment variables, process enumeration, spawn and run, signals, disk and directory APIs with GSVE examples.","author":{"@type":"Person","name":"Dominex Macedon"},"url":"https://greenservefe-language.dominexmacedon.workers.dev/system.html","programmingLanguage":["greenServeFE","GSVE","C"],"about":{"@type":"SoftwareApplication","name":"greenServeFE","applicationCategory":"DeveloperApplication"}}</script>
+<style>:root{color-scheme:dark;--bg:#0b1120;--panel:#111c2e;--text:#e8eef8;--muted:#a8b6ca;--line:#293a52;--accent:#69e0bd;--link:#8bb8ff;--code:#080e19;--warn:#f5c879}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#19314a 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.72 system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}header,footer{border-bottom:1px solid var(--line);padding:18px 0}footer{border-top:1px solid var(--line);border-bottom:0;color:var(--muted);margin-top:60px}.brand{display:flex;align-items:center;gap:12px;color:var(--text)}.brand img{width:42px;height:42px}nav{display:flex;flex-wrap:wrap;gap:15px;margin-top:14px}main{padding:38px 0 70px}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.75rem}h1{font-size:clamp(2.1rem,5vw,3.8rem);line-height:1.08;margin:.35em 0}h2{font-size:1.8rem;margin-top:2.2em;border-bottom:1px solid var(--line);padding-bottom:.35em}h3{font-size:1.25rem;margin-top:1.7em}.lead,.muted{color:var(--muted)}.lead{font-size:1.13rem;max-width:920px}pre{overflow:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:17px;line-height:1.55;tab-size:4}code{color:#b8f3df;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.93em}pre code{font-size:.9rem;color:#d6e6f7}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}.notice{border-left:3px solid var(--accent);padding:12px 16px;background:#102333;color:var(--muted);margin:18px 0}.warning{border-left-color:var(--warn);background:#302719}.toc{columns:2;column-gap:30px}.toc li{break-inside:avoid;margin:.25em 0}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--accent);font-size:.8rem;margin:3px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--accent)}.small{font-size:.9rem;color:var(--muted)}.back{margin-top:28px}</style></head><body>
+<header><div class="wrap"><a class="brand" href="index.html"><img src="https://raw.githubusercontent.com/dominexmacedon-docs/greenServeFE-language/main/greenServeFE-logo.png" alt="greenServeFE"><strong>greenServeFE documentation</strong></a>
+<nav><a href="index.html">Home</a><a href="language.html">Language</a><a href="vm.html">VM</a><a href="builtins.html">Built-ins</a><a href="modules.html">Modules</a><a href="filesystem.html">Filesystem</a><a href="system.html">System</a><a href="server.html">Server</a></nav></div></header>
+<main class="wrap">
+<p class="muted"><a href="index.html">Documentation home</a> / <a href="modules.html">Native modules</a> / System</p>
+<div class="eyebrow">Native C module · Linux / POSIX process APIs</div>
+<h1>greenServeFE System Module</h1>
+<p class="lead">The <code>system</code> module exposes selected operating-system and process operations to GSVE programs: system identity and resource information, environment variables, working-directory control, sleep, filesystem metadata, disk capacity, directory listing, process enumeration, process creation, synchronous command execution, signal delivery and basic directory/file removal.</p>
+<div class="panel"><strong>Module identity</strong><div class="grid"><div><span class="pill">system</span><span class="pill">version 1.0.0</span></div><div><span class="pill">POSIX / Linux APIs</span><span class="pill">/proc process listing</span></div><div><span class="pill">Native C shared object</span><span class="pill">GSNativeAPI ABI</span></div></div><p class="small">The module's <code>module_info()</code> result identifies the backend as POSIX/Linux system APIs and reports status as ready.</p></div>
+<div class="notice"><strong>Language and VM boundary:</strong> <code>system</code> is a native module imported with <code>import system;</code>, not a new language keyword. GSVE code calls its exported functions through the module object. The compiler and bytecode VM continue to handle GSVE syntax and execution; the native C callbacks invoke the host operating system and translate results into VM values.</div>
+<h2 id="contents">Contents</h2><ol class="toc"><li><a href="#setup">Build, install and import</a></li><li><a href="#quickstart">Quick start</a></li><li><a href="#info">System information</a></li><li><a href="#environment">Environment variables</a></li><li><a href="#paths">Working directory and paths</a></li><li><a href="#timing">Sleep and timing</a></li><li><a href="#storage">Filesystem and disk metadata</a></li><li><a href="#processes">Process enumeration</a></li><li><a href="#spawn">Spawn and run processes</a></li><li><a href="#signals">Signals and process control</a></li><li><a href="#api">Complete API inventory</a></li><li><a href="#security">Security and operational limits</a></li></ol>
+<h2 id="setup">Build, install and import</h2>
+<p>The module is a native C shared object compiled for the Linux runtime and linked against the greenServeFE native-module interface. Its build workflow compiles with strict warnings, checks that the expected module entry point is exported, and packages the source and ABI headers with the compiled object.</p>
+<pre><code>export GREENSERVE_MODULE_PATH=/usr/local/lib/modules
+export LD_LIBRARY_PATH=/usr/local/lib/modules:$LD_LIBRARY_PATH
+greenServeFE system-demo.gsve</code></pre>
+<pre><code>import system;
+
+print(system.module_info());
+print(system.info());</code></pre>
+<p>Where a namespace-style interface is returned, the module also exposes its functions under <code>system.system</code>. The top-level exports and nested namespace provide the same operation entry points. The examples below use the top-level form for clarity.</p>
+<h2 id="quickstart">Quick start</h2>
+<pre><code>import system;
+
+define details = system.info();
+print(details.os);
+print(details.architecture);
+print(details.cpu_count);
+print(details.cwd);
+
+define result = system.run(["/usr/bin/printf", "hello from greenServeFE"]);
+print(result.exit_code);</code></pre>
+<p><code>system.run</code> executes the program named in the first array element and waits for it to finish. It does not invoke a shell automatically and therefore does not interpret shell operators, pipes, redirection or variable expansion.</p>
+<h2 id="info">System and runtime information</h2>
+<p><code>module_info()</code> returns an object containing <code>name</code>, <code>version</code>, <code>backend</code> and <code>status</code>. <code>info()</code> reports host/runtime details:</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>os</code></td><td>Operating-system name from <code>uname</code>.</td></tr><tr><td><code>release</code>, <code>version</code></td><td>Kernel release and version strings.</td></tr><tr><td><code>architecture</code></td><td>Machine architecture reported by the OS.</td></tr><tr><td><code>hostname</code></td><td>Host name.</td></tr><tr><td><code>cwd</code></td><td>Current working directory when it can be read.</td></tr><tr><td><code>username</code></td><td>Account name associated with the current UID, when available.</td></tr><tr><td><code>pid</code>, <code>ppid</code></td><td>Current process and parent process IDs.</td></tr><tr><td><code>uid</code>, <code>gid</code></td><td>Effective process identity values returned by the corresponding POSIX calls.</td></tr><tr><td><code>cpu_count</code></td><td>Online processor count reported by <code>sysconf</code>.</td></tr><tr><td><code>total_memory</code>, <code>free_memory</code></td><td>Memory totals reported by Linux <code>sysinfo</code>, in bytes.</td></tr>
+</tbody></table></div>
+<pre><code>import system;
+
+define host = system.info();
+print(host.os + " " + host.release);
+print(host.hostname);
+print(host.pid);
+print(host.total_memory);</code></pre>
+<h2 id="environment">Environment variables</h2>
+<ul><li><code>env_get(name)</code> returns the value as a string, or null if the variable is not set.</li><li><code>env_set(name, value)</code> sets or replaces a variable in the current process environment.</li><li><code>env_unset(name)</code> removes a variable from the current process environment.</li></ul>
+<pre><code>import system;
+
+define old_value = system.env_get("APP_MODE");
+print(old_value);
+print(system.env_set("APP_MODE", "production"));
+print(system.env_get("APP_MODE"));
+print(system.env_unset("APP_MODE"));</code></pre>
+<p class="small">Environment changes affect the current process and are inherited by subsequently created child processes. They do not modify the parent shell's environment.</p>
+<h2 id="paths">Working directory and path metadata</h2>
+<ul><li><code>cwd()</code> returns the current working directory string.</li><li><code>chdir(path)</code> changes the process working directory and returns a success/error object.</li><li><code>stat(path)</code> returns an object with size, mode, uid, gid, file/directory/symlink flags, and modified/accessed/created timestamp fields.</li><li><code>listdir(path?)</code> returns an array of entry objects containing <code>name</code> and numeric directory-entry <code>type</code>. The default path is <code>.</code>.</li></ul>
+<pre><code>import system;
+
+print(system.cwd());
+print(system.listdir("."));
+define file_info = system.stat("system-demo.gsve");
+if (file_info.ok) {
+    print(file_info.size);
+    print(file_info.is_file);
+}</code></pre>
+<h2 id="timing">Sleep</h2>
+<p><code>sleep(seconds)</code> pauses the current process for a nonnegative duration from zero through 86,400 seconds. It returns a success object after the wait. Invalid or out-of-range values return an error object. The implementation resumes the remaining wait when interrupted by a signal.</p>
+<pre><code>import system;
+
+print("Starting");
+system.sleep(0.5);
+print("Half a second later");</code></pre>
+<h2 id="storage">Disk and directory information</h2>
+<p><code>disk(path?)</code> reports storage capacity for the selected path; it defaults to <code>.</code>. The result contains <code>ok</code>, <code>total</code>, <code>free</code> and <code>available</code> byte counts. <code>mkdir(path)</code> creates a single directory with mode <code>0755</code>. <code>remove(path)</code> unlinks a filesystem entry; it does not recursively delete a directory tree.</p>
+<pre><code>import system;
+
+print(system.disk("."));
+print(system.mkdir("system-work"));
+print(system.remove("system-work"));</code></pre>
+<h2 id="processes">Process enumeration</h2>
+<p><code>processes()</code> scans Linux <code>/proc</code> and returns an array of process records with numeric <code>pid</code> and a <code>name</code> read from <code>/proc/PID/comm</code>. It is Linux-specific and may omit a process name when permissions or process lifetime prevent reading the file.</p>
+<pre><code>import system;
+
+define running = system.processes();
+print(running);</code></pre>
+<h2 id="spawn">Spawn and run external programs</h2>
+<p>Both functions accept a single array of strings. The first element is the executable; subsequent elements are arguments. The implementation uses <code>fork</code> followed by <code>execvp</code>, not a shell command string.</p>
+<div class="scroll"><table><thead><tr><th>Function</th><th>Behavior</th><th>Return</th></tr></thead><tbody>
+<tr><td><code>spawn(argv)</code></td><td>Starts a child process and returns without waiting for completion.</td><td>Success object with child <code>pid</code>.</td></tr>
+<tr><td><code>run(argv)</code></td><td>Starts a child process and waits for it to exit.</td><td>Success object with <code>exit_code</code> and <code>signal</code>.</td></tr>
+</tbody></table></div>
+<pre><code>import system;
+
+define completed = system.run(["/usr/bin/printf", "%s\n", "hello"]);
+print(completed.ok);
+print(completed.exit_code);
+
+define child = system.spawn(["/usr/bin/sleep", "2"]);
+print(child.pid);</code></pre>
+<p>Argument arrays are limited to 256 elements and every element must be a string. The synchronous <code>run</code> call blocks the current GSVE process until the child exits. The asynchronous <code>spawn</code> function does not return captured stdout or stderr, and the current API does not expose pipes or a process handle abstraction.</p>
+<h2 id="signals">Signals and process control</h2>
+<p><code>kill(pid, signal?)</code> sends a POSIX signal to a process. The default signal is <code>SIGTERM</code>. The implementation rejects process IDs at or below 1 and signal numbers outside its accepted numeric range. It returns a success object or an error object.</p>
+<pre><code>import system;
+
+define child = system.spawn(["/usr/bin/sleep", "30"]);
+if (child.ok) {
+    print(system.kill(child.pid)); # defaults to SIGTERM
+}</code></pre>
+<h2 id="api">Complete exported API inventory</h2>
+<div class="scroll"><table><thead><tr><th>Export</th><th>Arguments</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>module_info()</code></td><td>None</td><td>Object: name, version, backend, status.</td></tr>
+<tr><td><code>info()</code></td><td>None</td><td>Host, process, CPU and memory information object.</td></tr>
+<tr><td><code>env_get(name)</code></td><td>Variable name</td><td>String or null; invalid input returns error object.</td></tr>
+<tr><td><code>env_set(name, value)</code></td><td>Name and value strings</td><td>Success/error object.</td></tr>
+<tr><td><code>env_unset(name)</code></td><td>Variable name</td><td>Success/error object.</td></tr>
+<tr><td><code>cwd()</code></td><td>None</td><td>Current directory string or error object.</td></tr>
+<tr><td><code>chdir(path)</code></td><td>Path</td><td>Success/error object.</td></tr>
+<tr><td><code>sleep(seconds)</code></td><td>Number 0–86400</td><td>Success/error object.</td></tr>
+<tr><td><code>stat(path)</code></td><td>Path</td><td>File metadata object or error object.</td></tr>
+<tr><td><code>disk(path?)</code></td><td>Path, default <code>.</code></td><td>Capacity object or error object.</td></tr>
+<tr><td><code>listdir(path?)</code></td><td>Path, default <code>.</code></td><td>Array of {name, type} records or error object.</td></tr>
+<tr><td><code>processes()</code></td><td>None</td><td>Array of {pid, name} records or error object.</td></tr>
+<tr><td><code>spawn(argv)</code></td><td>Nonempty array of up to 256 strings</td><td>Success/error object with child PID on success.</td></tr>
+<tr><td><code>run(argv)</code></td><td>Nonempty array of up to 256 strings</td><td>Success/error object with exit_code and signal.</td></tr>
+<tr><td><code>kill(pid, signal?)</code></td><td>PID; optional signal defaults to SIGTERM</td><td>Success/error object.</td></tr>
+<tr><td><code>mkdir(path)</code></td><td>Path</td><td>Success/error object.</td></tr>
+<tr><td><code>remove(path)</code></td><td>Path</td><td>Success/error object.</td></tr>
+</tbody></table></div>
+<h2 id="security">Security and operational limits</h2>
+<div class="notice warning"><strong>High privilege boundary:</strong> the module is not a sandbox. Its functions run with the permissions of the greenServeFE process. <code>run</code> and <code>spawn</code> can execute operating-system programs; <code>kill</code> can send signals to permitted processes; environment and working-directory changes affect the current process. Never pass untrusted user input directly as executable names, arguments, paths, environment variable names or process IDs.</div>
+<ul><li>Prefer a fixed executable allowlist and construct argument arrays from validated values. Do not concatenate untrusted input into command strings.</li><li>Because no shell is invoked, shell metacharacters are ordinary argument characters unless the executable itself interprets them.</li><li>Use a restricted service account, container or OS sandbox when scripts must have limited privileges.</li><li><code>processes()</code> relies on Linux <code>/proc</code>; it is not a portable process-table API.</li><li><code>run()</code> is synchronous and can block indefinitely if the child does not exit; the current API has no timeout parameter.</li><li><code>spawn()</code> returns a PID only. It does not currently provide wait, stdout/stderr capture, stdin piping or automatic lifecycle management.</li><li>In fork-based server deployments, child processes inherit the environment and filesystem permissions of the worker process.</li></ul>
+<p class="back"><a href="modules.html">← Back to the native module catalog</a></p></main><footer><div class="wrap">greenServeFE · Developed by Dominex Macedon · <a href="modules.html">Native module catalog</a> · <a href="index.html">Documentation home</a></div></footer>
+</body></html>
