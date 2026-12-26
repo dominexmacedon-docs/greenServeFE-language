@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1120">
+<meta name="description" content="Complete greenServeFE filesystem module reference: file and directory inspection, text and hexadecimal I/O, metadata, links, permissions, disk usage and safe GSVE examples."><meta name="keywords" content="greenServeFE, filesystem module, GSVE file API, native C module, file operations, directory operations, POSIX, read_text, write_text, read_bytes, disk_usage"><meta name="author" content="Dominex Macedon"><meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://greenservefe-language.dominexmacedon.workers.dev/filesystem.html">
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/dominexmacedon-docs/greenServeFE-language/main/greenServeFE-logo.png">
+<meta property="og:type" content="article"><meta property="og:title" content="greenServeFE Filesystem Module Reference"><meta property="og:description" content="Complete greenServeFE filesystem module reference: file and directory inspection, text and hexadecimal I/O, metadata, links, permissions, disk usage and safe GSVE examples."><meta property="og:url" content="https://greenservefe-language.dominexmacedon.workers.dev/filesystem.html"><meta property="og:image" content="https://raw.githubusercontent.com/dominexmacedon-docs/greenServeFE-language/main/greenServeFE-logo.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="greenServeFE Filesystem Module Reference"><meta name="twitter:description" content="Complete greenServeFE filesystem module reference: file and directory inspection, text and hexadecimal I/O, metadata, links, permissions, disk usage and safe GSVE examples.">
+<title>greenServeFE Filesystem Module Reference</title><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"greenServeFE Filesystem Module Reference","description":"Complete greenServeFE filesystem module reference: file and directory inspection, text and hexadecimal I/O, metadata, links, permissions, disk usage and safe GSVE examples.","author":{"@type":"Person","name":"Dominex Macedon"},"url":"https://greenservefe-language.dominexmacedon.workers.dev/filesystem.html","programmingLanguage":["greenServeFE","GSVE","C"],"about":{"@type":"SoftwareApplication","name":"greenServeFE","applicationCategory":"DeveloperApplication"}}</script>
+<style>:root{color-scheme:dark;--bg:#0b1120;--panel:#111c2e;--text:#e8eef8;--muted:#a8b6ca;--line:#293a52;--accent:#69e0bd;--link:#8bb8ff;--code:#080e19;--warn:#f5c879}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#19314a 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.72 system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}header,footer{border-bottom:1px solid var(--line);padding:18px 0}footer{border-top:1px solid var(--line);border-bottom:0;color:var(--muted);margin-top:60px}.brand{display:flex;align-items:center;gap:12px;color:var(--text)}.brand img{width:42px;height:42px}nav{display:flex;flex-wrap:wrap;gap:15px;margin-top:14px}main{padding:38px 0 70px}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.75rem}h1{font-size:clamp(2.1rem,5vw,3.8rem);line-height:1.08;margin:.35em 0}h2{font-size:1.8rem;margin-top:2.2em;border-bottom:1px solid var(--line);padding-bottom:.35em}h3{font-size:1.25rem;margin-top:1.7em}.lead,.muted{color:var(--muted)}.lead{font-size:1.13rem;max-width:920px}pre{overflow:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:17px;line-height:1.55;tab-size:4}code{color:#b8f3df;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.93em}pre code{font-size:.9rem;color:#d6e6f7}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}.notice{border-left:3px solid var(--accent);padding:12px 16px;background:#102333;color:var(--muted);margin:18px 0}.warning{border-left-color:var(--warn);background:#302719}.toc{columns:2;column-gap:30px}.toc li{break-inside:avoid;margin:.25em 0}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--accent);font-size:.8rem;margin:3px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--accent)}.small{font-size:.9rem;color:var(--muted)}.back{margin-top:28px}</style></head><body>
+<header><div class="wrap"><a class="brand" href="index.html"><img src="https://raw.githubusercontent.com/dominexmacedon-docs/greenServeFE-language/main/greenServeFE-logo.png" alt="greenServeFE"><strong>greenServeFE documentation</strong></a>
+<nav><a href="index.html">Home</a><a href="language.html">Language</a><a href="vm.html">VM</a><a href="builtins.html">Built-ins</a><a href="modules.html">Modules</a><a href="filesystem.html">Filesystem</a><a href="system.html">System</a><a href="server.html">Server</a></nav></div></header>
+<main class="wrap">
+<p class="muted"><a href="index.html">Documentation home</a> / <a href="modules.html">Native modules</a> / Filesystem</p>
+<div class="eyebrow">Native C module · POSIX filesystem</div>
+<h1>greenServeFE Filesystem Module</h1>
+<p class="lead">The <code>filesystem</code> module gives GSVE programs file and directory operations through a separately loaded native C module. It covers path inspection, directory listing and creation, text and hexadecimal byte I/O, copying and moving, symbolic links, permissions, current-directory operations, file metadata and disk-capacity information.</p>
+<div class="panel"><strong>Module identity</strong><div class="grid"><div><span class="pill">filesystem</span><span class="pill">version 1.0.1</span></div><div><span class="pill">Linux / POSIX</span><span class="pill">32 MiB I/O limit</span></div><div><span class="pill">Native C shared object</span><span class="pill">GSNativeAPI ABI</span></div></div><p class="small">The module reports its version and runtime limits through <code>filesystem.info()</code>. Build and install the matching <code>filesystem.so</code> separately from the language executable.</p></div>
+<div class="notice"><strong>Architecture:</strong> greenServeFE source code uses <code>import filesystem;</code> and calls exported functions through the imported module object. The parser/compiler and bytecode VM provide the language execution environment; the native module implements operating-system operations at the module boundary. Importing this module does not add new GSVE keywords or change the language syntax.</div>
+<h2 id="contents">Contents</h2><ol class="toc"><li><a href="#setup">Build, install and import</a></li><li><a href="#quickstart">Quick start</a></li><li><a href="#inspection">Path inspection</a></li><li><a href="#directories">Directories and navigation</a></li><li><a href="#text">Text file operations</a></li><li><a href="#bytes">Binary and hexadecimal I/O</a></li><li><a href="#mutation">Copy, move and mutation</a></li><li><a href="#metadata">Metadata and disk usage</a></li><li><a href="#links">Symbolic links and canonical paths</a></li><li><a href="#api">Complete API inventory</a></li><li><a href="#limits">Limits, errors and security</a></li></ol>
+<h2 id="setup">Build, install and import</h2>
+<p>The native module is compiled as a Linux shared object against the public greenServeFE native-module headers. Its build uses a C11 compiler, position-independent code and the module entry point expected by the VM. The module has its own manually triggered build workflow and produces a shared object, source/header package and SHA-256 checksums.</p>
+<pre><code>export GREENSERVE_MODULE_PATH=/usr/local/lib/modules
+export LD_LIBRARY_PATH=/usr/local/lib/modules:$LD_LIBRARY_PATH
+greenServeFE filesystem-demo.gsve</code></pre>
+<p>After placing <code>filesystem.so</code> in a searched module directory, import it in a <code>.gsve</code> program:</p>
+<pre><code>import filesystem;
+
+print(filesystem.info());
+print(filesystem.cwd());</code></pre>
+<p class="small">The module's native callbacks receive VM values through the <code>GSNativeAPI</code> interface and return GSVE-compatible values such as booleans, numbers, strings, arrays, objects and null. The core language remains responsible for parsing and executing the GSVE program.</p>
+<h2 id="quickstart">Quick start: create, write, read and inspect</h2>
+<pre><code>import filesystem;
+
+define folder = "workspace";
+define file = "workspace/notes.txt";
+
+if (!filesystem.exists(folder)) {
+    print(filesystem.mkdir(folder, 493));
+}
+
+print(filesystem.write_text(file, "Hello from greenServeFE\n"));
+print(filesystem.append_text(file, "Filesystem module is active.\n"));
+print(filesystem.read_text(file));
+print(filesystem.stat(file));</code></pre>
+<p>The numeric mode argument uses POSIX permission bits (for example decimal <code>493</code> is octal <code>0755</code>). If omitted, directory creation defaults to <code>0755</code>. File creation uses the process umask and normal POSIX permissions.</p>
+<h2 id="inspection">Path inspection</h2>
+<div class="scroll"><table><thead><tr><th>Function</th><th>Behavior</th><th>Return</th></tr></thead><tbody>
+<tr><td><code>exists(path)</code></td><td>Checks whether <code>stat</code> can resolve the path.</td><td>Boolean</td></tr>
+<tr><td><code>is_file(path)</code></td><td>True when the resolved path is a regular file.</td><td>Boolean</td></tr>
+<tr><td><code>is_dir(path)</code></td><td>True when the resolved path is a directory.</td><td>Boolean</td></tr>
+<tr><td><code>is_symlink(path)</code></td><td>Uses <code>lstat</code> to test the path itself without following its final symbolic link.</td><td>Boolean</td></tr>
+<tr><td><code>access(path, mode)</code></td><td>Checks <code>exists</code>, <code>read</code>, <code>write</code> or <code>execute</code> access.</td><td>Boolean</td></tr>
+<tr><td><code>file_size(path)</code></td><td>Returns the file size from metadata.</td><td>Number or null</td></tr>
+</tbody></table></div>
+<pre><code>import filesystem;
+
+define path = "workspace/notes.txt";
+print(filesystem.exists(path));
+print(filesystem.is_file(path));
+print(filesystem.is_dir("workspace"));
+print(filesystem.access(path, "read"));
+print(filesystem.file_size(path));</code></pre>
+<h2 id="directories">Directories and navigation</h2>
+<ul><li><code>list(path)</code> returns an array of entry names, excluding <code>.</code> and <code>..</code>. On failure it returns an error object.</li><li><code>mkdir(path, mode?)</code> creates one directory and returns a boolean.</li><li><code>mkdirs(path, mode?)</code> creates missing parent directories and verifies existing path components are directories.</li><li><code>rmdir(path)</code> removes an empty directory.</li><li><code>cwd()</code> returns the current working directory; <code>chdir(path)</code> changes the process working directory.</li><li><code>temp_dir()</code> returns <code>TMPDIR</code> when set, otherwise <code>/tmp</code>.</li></ul>
+<pre><code>import filesystem;
+
+filesystem.mkdirs("data/2026/logs", 493);
+define entries = filesystem.list("data/2026");
+print(entries);
+print(filesystem.cwd());
+print(filesystem.temp_dir());</code></pre>
+<p class="notice">The working directory is process-wide. If a program changes it with <code>chdir</code>, later relative paths in the same process are resolved from the new directory. Avoid changing it in concurrent or long-lived application code unless that behavior is intentional.</p>
+<h2 id="text">Text file operations</h2>
+<div class="scroll"><table><thead><tr><th>Function</th><th>Behavior</th><th>Return</th></tr></thead><tbody>
+<tr><td><code>read_text(path)</code></td><td>Reads a file as a string, up to the module's 32 MiB data ceiling.</td><td>String or null</td></tr>
+<tr><td><code>write_text(path, text)</code></td><td>Creates or truncates a file, writes the supplied text and synchronizes it.</td><td>Boolean</td></tr>
+<tr><td><code>append_text(path, text)</code></td><td>Opens in append mode and adds text at the end.</td><td>Boolean</td></tr>
+<tr><td><code>touch(path)</code></td><td>Creates an empty file if absent and updates timestamps.</td><td>Boolean</td></tr>
+<tr><td><code>truncate(path, size)</code></td><td>Changes the file length to a nonnegative byte count.</td><td>Boolean</td></tr>
+</tbody></table></div>
+<pre><code>import filesystem;
+
+define log = "workspace/app.log";
+filesystem.touch(log);
+filesystem.write_text(log, "Application started\n");
+filesystem.append_text(log, "A second event\n");
+define contents = filesystem.read_text(log);
+print(contents);
+filesystem.truncate(log, 0);</code></pre>
+<h2 id="bytes">Binary data and hexadecimal I/O</h2>
+<p>The current API exposes binary file contents as lowercase hexadecimal text rather than a VM byte-array type. <code>read_bytes(path)</code> and <code>read_hex(path)</code> are aliases; both return a hex string. <code>write_bytes(path, hex)</code> and <code>write_hex(path, hex)</code> decode an even-length hexadecimal string and write the resulting bytes. Invalid hex is rejected. The raw input/output size is bounded by 32 MiB.</p>
+<pre><code>import filesystem;
+
+define payload_hex = " greenServeFE ";
+define ok = filesystem.write_bytes("workspace/data.bin", "48656c6c6f");
+print(ok);
+print(filesystem.read_bytes("workspace/data.bin"));
+# Expected hexadecimal content: 48656c6c6f</code></pre>
+<p class="small">The hexadecimal argument must contain only pairs of hexadecimal digits. This API is not a direct VM binary buffer and does not preserve arbitrary bytes as a normal GSVE string.</p>
+<h2 id="mutation">Copy, move, rename and removal</h2>
+<div class="scroll"><table><thead><tr><th>Function</th><th>Behavior</th></tr></thead><tbody>
+<tr><td><code>copy(source, destination)</code></td><td>Copies a regular file in bounded chunks and preserves basic permission bits.</td></tr>
+<tr><td><code>move(source, destination)</code></td><td>Attempts rename first; on cross-filesystem moves, copies then unlinks regular files.</td></tr>
+<tr><td><code>rename(source, destination)</code></td><td>Uses POSIX <code>rename</code>.</td></tr>
+<tr><td><code>remove(path)</code></td><td>Uses the C library remove operation for a file or empty directory.</td></tr>
+<tr><td><code>unlink(path)</code></td><td>Removes a directory entry.</td></tr>
+<tr><td><code>rmdir(path)</code></td><td>Removes an empty directory.</td></tr>
+<tr><td><code>chmod(path, mode)</code></td><td>Changes permission bits; mode must be within <code>0000</code>–<code>07777</code>.</td></tr>
+</tbody></table></div>
+<pre><code>import filesystem;
+
+filesystem.write_text("workspace/source.txt", "move me");
+print(filesystem.copy("workspace/source.txt", "workspace/copy.txt"));
+print(filesystem.rename("workspace/copy.txt", "workspace/renamed.txt"));
+print(filesystem.chmod("workspace/renamed.txt", 384));
+print(filesystem.unlink("workspace/renamed.txt"));</code></pre>
+<h2 id="metadata">Metadata and disk usage</h2>
+<p><code>stat(path)</code> follows symbolic links; <code>lstat(path)</code> inspects the link itself. Both return an object with <code>ok</code>, <code>type</code>, <code>size</code>, <code>mode</code>, <code>permissions</code>, <code>uid</code>, <code>gid</code>, <code>inode</code>, <code>device</code>, <code>links</code>, <code>blocks</code>, <code>atime</code>, <code>mtime</code> and <code>ctime</code>. On failure they return an error object with <code>ok: false</code>, the operation, error text and numeric errno.</p>
+<p><code>disk_usage(path)</code> returns <code>ok</code>, <code>total</code>, <code>free</code>, <code>available</code>, <code>used</code>, <code>block_size</code>, <code>blocks</code> and <code>free_blocks</code> in bytes or block counts as indicated by each field.</p>
+<pre><code>import filesystem;
+
+define metadata = filesystem.stat("workspace/notes.txt");
+if (metadata.ok) {
+    print(metadata.type);
+    print(metadata.size);
+    print(metadata.permissions);
+}
+print(filesystem.disk_usage("."));</code></pre>
+<h2 id="links">Symbolic links and canonical paths</h2>
+<ul><li><code>symlink(target, link_path)</code> creates a symbolic link.</li><li><code>readlink(path)</code> returns the link target as text.</li><li><code>realpath(path)</code> resolves a path to its canonical absolute form, or returns null if resolution fails.</li></ul>
+<pre><code>import filesystem;
+
+filesystem.write_text("workspace/original.txt", "content");
+print(filesystem.symlink("original.txt", "workspace/shortcut"));
+print(filesystem.is_symlink("workspace/shortcut"));
+print(filesystem.readlink("workspace/shortcut"));
+print(filesystem.realpath("workspace/shortcut"));</code></pre>
+<h2 id="api">Complete exported API inventory</h2>
+<div class="scroll"><table><thead><tr><th>Export</th><th>Arguments</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>info</code></td><td>None</td><td>Module metadata: name, version, platform, max_data_bytes, binary_encoding.</td></tr>
+<tr><td><code>exists</code>, <code>is_file</code>, <code>is_dir</code>, <code>is_symlink</code></td><td><code>path</code></td><td>Boolean.</td></tr>
+<tr><td><code>access</code></td><td><code>path, mode</code></td><td>Boolean; mode: exists/read/write/execute.</td></tr>
+<tr><td><code>stat</code>, <code>lstat</code></td><td><code>path</code></td><td>Metadata object or error object.</td></tr>
+<tr><td><code>list</code></td><td><code>path</code></td><td>Entry-name array or error object.</td></tr>
+<tr><td><code>mkdir</code>, <code>mkdirs</code></td><td><code>path, mode?</code></td><td>Boolean; default mode 0755.</td></tr>
+<tr><td><code>rmdir</code>, <code>unlink</code>, <code>remove</code>, <code>touch</code></td><td><code>path</code></td><td>Boolean.</td></tr>
+<tr><td><code>rename</code>, <code>move</code>, <code>copy</code></td><td><code>source, destination</code></td><td>Boolean.</td></tr>
+<tr><td><code>chmod</code></td><td><code>path, mode</code></td><td>Boolean.</td></tr>
+<tr><td><code>truncate</code></td><td><code>path, size</code></td><td>Boolean.</td></tr>
+<tr><td><code>read_text</code>, <code>read_hex</code>, <code>read_bytes</code></td><td><code>path</code></td><td>String or null; byte reads are hex-encoded.</td></tr>
+<tr><td><code>write_text</code>, <code>append_text</code></td><td><code>path, text</code></td><td>Boolean.</td></tr>
+<tr><td><code>write_hex</code>, <code>write_bytes</code></td><td><code>path, hex_string</code></td><td>Boolean.</td></tr>
+<tr><td><code>readlink</code>, <code>realpath</code></td><td><code>path</code></td><td>String or null.</td></tr>
+<tr><td><code>symlink</code></td><td><code>target, link_path</code></td><td>Boolean.</td></tr>
+<tr><td><code>cwd</code>, <code>temp_dir</code></td><td>None</td><td>String.</td></tr>
+<tr><td><code>chdir</code></td><td><code>path</code></td><td>Boolean.</td></tr>
+<tr><td><code>file_size</code></td><td><code>path</code></td><td>Number or null.</td></tr>
+<tr><td><code>disk_usage</code></td><td><code>path</code></td><td>Disk usage object or error object.</td></tr>
+</tbody></table></div>
+<h2 id="limits">Limits, errors and security</h2>
+<ul><li>The maximum file-data size handled by text/hex operations is 32 MiB. Larger input is rejected or read fails.</li><li>Many simple predicates and mutations return only a boolean; they do not return a structured error message. Use <code>stat</code>, <code>lstat</code> or <code>disk_usage</code> when detailed error objects are useful.</li><li>Text functions operate on C strings. They are intended for text data and cannot represent embedded NUL bytes as ordinary strings.</li><li>Copy and cross-filesystem move support regular files, not recursive directory trees. <code>rmdir</code> removes only empty directories.</li><li>Permissions, ownership and filesystem visibility are governed by the operating-system user and process environment.</li></ul>
+<div class="notice warning"><strong>Security:</strong> this module is not a sandbox. An imported GSVE program can read, overwrite, rename or remove any path that the running process is allowed to access. Do not run untrusted scripts with filesystem access. Validate user-supplied paths, constrain them to an application-owned directory, and account for symbolic-link and race-condition risks. Never assume that a path is safe merely because it begins with an expected directory string.</div>
+<p class="back"><a href="modules.html">← Back to the native module catalog</a></p></main><footer><div class="wrap">greenServeFE · Developed by Dominex Macedon · <a href="modules.html">Native module catalog</a> · <a href="index.html">Documentation home</a></div></footer>
+</body></html>
